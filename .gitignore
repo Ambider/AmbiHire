@@ -1,0 +1,149 @@
+# ==========================================
+# AmbiHire - Git Ignore Configuration
+# ==========================================
+
+# ------------------------------------------
+# Environment Variables & Secrets
+# ------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# ------------------------------------------
+# Frontend - Node.js / React
+# ------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.npm/
+.yarn/
+.pnp.*
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+.vite/
+.turbo/
+
+# ------------------------------------------
+# Backend - Java / Spring Boot / Maven
+# ------------------------------------------
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# ------------------------------------------
+# Java Build Tools
+# ------------------------------------------
+.gradle/
+.mvn/wrapper/maven-wrapper.jar
+
+# ------------------------------------------
+# Python / AI Service (if applicable)
+# ------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ------------------------------------------
+# IDE - IntelliJ IDEA
+# ------------------------------------------
+.idea/
+*.iml
+out/
+
+# ------------------------------------------
+# IDE - Visual Studio Code
+# ------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ------------------------------------------
+# Operating System - Windows
+# ------------------------------------------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------------------
+# Operating System - macOS / Linux
+# ------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+.Trashes/
+.nfs*
+
+# ------------------------------------------
+# Logs & Temporary Files
+# ------------------------------------------
+logs/
+*.log
+*.tmp
+*.temp
+temp/
+tmp/
+
+# ------------------------------------------
+# Testing & Reports
+# ------------------------------------------
+test-results/
+playwright-report/
+.nyc_output/
+
+# ------------------------------------------
+# Database Backups & Dumps
+# ------------------------------------------
+*.sql.gz
+*.dump
+*.bak
+*.backup
+
+# ------------------------------------------
+# Docker / Local Development Overrides
+# ------------------------------------------
+docker-compose.override.yml
+
+# ------------------------------------------
+# Uploads & Generated Files
+# ------------------------------------------
+uploads/
+storage/
+generated/
+*.local
+
+# ------------------------------------------
+# Miscellaneous
+# ------------------------------------------
+*.swp
+*.swo
+*.orig
+*.rej

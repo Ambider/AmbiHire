@@ -565,4 +565,4 @@ Unauthorized copying, redistribution, or commercial use is not permitted without
 
 ---
 
-\<p align="center">   \<strong>Built with ❤️ by the AmbiDer Team\</strong>   \<br/>   \<sub>AmbiHire – Smarter Hiring Starts Here.\</sub> \</p>
+<p align="center"> <strong>Built with ❤️ by the AmbiDer Team</strong> <br/> <sub>AmbiHire – Smarter Hiring Starts Here.</sub> </p>

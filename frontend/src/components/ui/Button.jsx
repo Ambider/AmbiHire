@@ -1,0 +1,20 @@
+export default function Button({
+  children,
+  variant = 'primary',
+  className = '',
+  ...props
+}) {
+  const styles = {
+    primary: 'bg-primary text-white hover:bg-primary-hover',
+    secondary: 'border border-border bg-white text-ink hover:bg-gray-50',
+  };
+
+  return (
+    <button
+      className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${styles[variant]} ${className}`}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}

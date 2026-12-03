@@ -1,12 +1,13 @@
 # 🚀 AmbiHire – AI-Powered Recruitment & Talent Acquisition Platform
 
-\<p align="center">
-&#x20; \<strong>Smarter Hiring. Better Talent. Faster Decisions.\</strong>
-\</p>
+<p align="center">
+  <strong>Smarter Hiring. Better Talent. Faster Decisions.</strong>
+</p>
 
-\<p align="center">
-&#x20; An intelligent Applicant Tracking System (ATS) designed to simplify and modernize the recruitment lifecycle.
-\</p>
+<p align="center">
+  An AI-powered Applicant Tracking System (ATS) built to streamline recruitment,
+  simplify talent acquisition, and help organizations make smarter hiring decisions.
+</p>
 
 ---
 

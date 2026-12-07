@@ -1,0 +1,18 @@
+# Production overrides are automatically loaded when SPRING_PROFILES_ACTIVE=prod.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+management:
+  endpoint:
+    health:
+      show-details: never
+ambihire:
+  security:
+    jwt:
+      refresh-cookie-secure: true
+  bootstrap-admin:
+    enabled: false

@@ -1,0 +1,23 @@
+#!/usr/bin/env sh
+set -eu
+MAVEN_VERSION="3.10.2"
+BASE_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+MAVEN_HOME="${MAVEN_HOME:-${HOME}/.m2/wrapper/dists/apache-maven-${MAVEN_VERSION}}"
+if [ ! -x "${MAVEN_HOME}/bin/mvn" ]; then
+  mkdir -p "$(dirname "${MAVEN_HOME}")"
+  TMP_DIR="${MAVEN_HOME}.tmp"
+  ARCHIVE="${TMP_DIR}.zip"
+  rm -rf "${TMP_DIR}" "${ARCHIVE}"
+  mkdir -p "${TMP_DIR}"
+  URL="https://dlcdn.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.zip"
+  if command -v curl >/dev/null 2>&1; then curl -fL "${URL}" -o "${ARCHIVE}"
+  elif command -v wget >/dev/null 2>&1; then wget -O "${ARCHIVE}" "${URL}"
+  else echo "curl or wget is required to bootstrap Maven" >&2; exit 1
+  fi
+  if command -v unzip >/dev/null 2>&1; then unzip -q "${ARCHIVE}" -d "${TMP_DIR}"
+  else echo "unzip is required to bootstrap Maven" >&2; exit 1
+  fi
+  mv "${TMP_DIR}/apache-maven-${MAVEN_VERSION}" "${MAVEN_HOME}"
+  rm -rf "${TMP_DIR}" "${ARCHIVE}"
+fi
+exec "${MAVEN_HOME}/bin/mvn" -f "${BASE_DIR}/pom.xml" "$@"

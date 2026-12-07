@@ -3,7 +3,6 @@ package com.ambihire.identity;
 import com.ambihire.audit.AuditService;
 import com.ambihire.common.BadRequestException;
 import com.ambihire.common.ResourceNotFoundException;
-import com.ambihire.common.Role;
 import com.ambihire.security.CurrentUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

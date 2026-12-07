@@ -1,6 +1,5 @@
 package com.ambihire.organization;
 
-import com.ambihire.audit.AuditLogRepository;
 import com.ambihire.audit.AuditService;
 import com.ambihire.common.ConflictException;
 import com.ambihire.common.ResourceNotFoundException;

@@ -18,6 +18,12 @@ import java.util.UUID;
 })
 public class Notification extends BaseEntity {
     @Column(name = "organization_id") private UUID organizationId;
+
+    // Explicit setter keeps this field writable even if Lombok annotation processing
+    // is unavailable in a particular build environment.
+    public void setOrganizationId(UUID organizationId) {
+        this.organizationId = organizationId;
+    }
     @Column(name = "recipient_user_id", nullable = false) private UUID recipientUserId;
     @Column(nullable = false, length = 180) private String title;
     @Column(nullable = false, columnDefinition = "text") private String message;

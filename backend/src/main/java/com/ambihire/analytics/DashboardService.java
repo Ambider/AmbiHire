@@ -8,7 +8,7 @@ import com.ambihire.jobs.JobRepository;
 import com.ambihire.notifications.NotificationRepository;
 import com.ambihire.security.CurrentUser;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Pageable;
+
 import java.util.UUID;
 
 @Service

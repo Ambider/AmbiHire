@@ -3,7 +3,6 @@ package com.ambihire.notifications;
 import com.ambihire.common.ApiResponse;
 import com.ambihire.common.PageResponse;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;

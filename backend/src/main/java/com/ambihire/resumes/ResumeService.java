@@ -5,7 +5,6 @@ import com.ambihire.applications.ApplicationRepository;
 import com.ambihire.candidates.CandidateProfile;
 import com.ambihire.candidates.CandidateRepository;
 import com.ambihire.common.BadRequestException;
-import com.ambihire.common.ForbiddenException;
 import com.ambihire.common.ResourceNotFoundException;
 import com.ambihire.security.CurrentUser;
 import org.apache.tika.Tika;

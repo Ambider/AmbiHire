@@ -55,9 +55,11 @@ spring:
     port: ${MAIL_PORT:1025}
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
+    provider: ${MAIL_PROVIDER:local}
     properties:
       mail:
         smtp:
+          from: ${MAIL_FROM:no-reply@ambihire.local}
           auth: ${MAIL_SMTP_AUTH:false}
           starttls:
             enable: ${MAIL_STARTTLS:false}

@@ -1,0 +1,29 @@
+AmbiHire-AI-Service/
+├── app/
+│   ├── main.py
+│   ├── api/
+│   │   └── router.py
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── logging.py
+│   │   └── exceptions.py
+│   ├── modules/
+│   │   ├── resume_parser/
+│   │   ├── skill_extraction/
+│   │   ├── candidate_matching/
+│   │   ├── jd_generator/
+│   │   ├── candidate_summary/
+│   │   ├── interview_kit/
+│   │   ├── semantic_search/
+│   │   ├── recruitment_analytics/
+│   │   ├── talent_rediscovery/
+│   │   └── anomaly_detection/
+│   └── shared/
+│       ├── llm/
+│       ├── text_processing/
+│       └── file_processing/
+├── tests/
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md

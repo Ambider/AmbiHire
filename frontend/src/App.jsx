@@ -5,12 +5,14 @@ import AdminDashboardPage from './pages/admin/DashboardPage.jsx';
 import AdminUsersPage from './pages/admin/UsersPage.jsx';
 import AdminJobsPage from './pages/admin/JobsPage.jsx';
 import CandidateDashboardPage from './pages/candidate/DashboardPage.jsx';
+import CandidateJobsPage from './pages/candidate/JobsPage.jsx';
 import CandidateProfilePage from './pages/candidate/ProfilePage.jsx';
 import CandidateResumePage from './pages/candidate/ResumePage.jsx';
 import CandidateApplicationsPage from './pages/candidate/ApplicationsPage.jsx';
 import CandidateInterviewsPage from './pages/candidate/InterviewsPage.jsx';
 import NotificationsPage from './pages/notifications/NotificationsPage.jsx';
 import JobsPage from './pages/public/JobsPage.jsx';
+import LandingPage from './pages/public/LandingPage.jsx';
 import AuthPage from './pages/public/AuthPage.jsx';
 import JobDetailPage from './pages/public/JobDetailPage.jsx';
 import RecruiterDashboardPage from './pages/recruiter/DashboardPage.jsx';
@@ -62,7 +64,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route index element={<JobsPage />} />
+        <Route index element={<LandingPage />} />
         <Route path="jobs" element={<PublicJobsRoute />} />
         <Route path="jobs/:id" element={<JobDetailPage />} />
         <Route path="login" element={<AuthPage />} />
@@ -75,7 +77,7 @@ export default function App() {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<CandidateDashboardPage />} />
-        <Route path="jobs" element={<JobsPage />} />
+        <Route path="jobs" element={<CandidateJobsPage />} />
         <Route path="profile" element={<CandidateProfilePage />} />
         <Route path="resume" element={<CandidateResumePage />} />
         <Route path="applications" element={<CandidateApplicationsPage />} />

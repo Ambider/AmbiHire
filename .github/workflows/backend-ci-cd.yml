@@ -1,3 +1,4 @@
+
 name: AmbiHire Backend CI/CD
 
 on:
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source code
+      # 1. Checkout repository
       - name: Checkout source
         uses: actions/checkout@v4
 
@@ -32,32 +33,21 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      # 3. Maven verification
-      
-      - name: Diagnose Maven Wrapper
+      # 3. Verify Maven installation
+      - name: Check Maven
+        run: mvn --version
+
+      # 4. Build and test backend
+      - name: Maven Build and Test
         working-directory: backend
         run: |
-          echo "Checking Maven wrapper configuration..."
-          cat .mvn/wrapper/maven-wrapper.properties
+          mvn --batch-mode --no-transfer-progress clean verify
 
-          echo "Checking Maven distribution URL..."
-          curl -fIL https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
-
-          echo "Checking Maven wrapper..."
-          chmod +x mvnw
-          ./mvnw --version
-
-      - name: Run Maven verification
-        working-directory: backend
-        run: |
-          ./mvnw --batch-mode --no-transfer-progress clean verify
-
-
-      # 4. Deploy to Render
+      # 5. Deploy to Render
       - name: Trigger Render Deployment
         if: >
           github.event_name == 'push' &&
@@ -66,7 +56,7 @@ jobs:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
-            echo "Render deploy hook is not configured!"
+            echo "Render deploy hook is missing!"
             exit 1
           fi
 

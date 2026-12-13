@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 set -eu
-MAVEN_VERSION="3.10.2"
+MAVEN_VERSION="3.9.11"
 BASE_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 MAVEN_HOME="${MAVEN_HOME:-${HOME}/.m2/wrapper/dists/apache-maven-${MAVEN_VERSION}}"
 if [ ! -x "${MAVEN_HOME}/bin/mvn" ]; then

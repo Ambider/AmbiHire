@@ -1,4 +1,5 @@
 import MaterialIcon from '../common/MaterialIcon.jsx';
+import Reveal from '../common/Reveal.jsx';
 import SectionHeading from '../common/SectionHeading.jsx';
 
 const FEATURES = [
@@ -14,18 +15,26 @@ const FEATURES = [
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="bg-white py-20 lg:py-24">
+    <section className="bg-white py-20 lg:py-24" id="features">
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
-        <SectionHeading title="Everything You Need to Hire Smarter" text="Powerful tools designed to simplify every stage of the recruitment journey." />
+        <SectionHeading
+          text="Powerful tools designed to simplify every stage of the recruitment journey."
+          title="Everything You Need to Hire Smarter"
+        />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(([icon, title, text]) => (
-            <article key={title} className="group rounded-lg border border-ambi-line bg-ambi-canvas p-6  transition-transform duration-200 ">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ambi-primary/10 text-ambi-primary">
-                <MaterialIcon name={icon} className="text-[26px]" />
+          {FEATURES.map(([icon, title, text], index) => (
+            <Reveal
+              as="article"
+              className="tile group rounded-lg border border-ambi-line bg-ambi-canvas p-6"
+              delay={(index % 4) * 80}
+              key={title}
+            >
+              <span className="tile-icon flex h-12 w-12 items-center justify-center rounded-xl bg-ambi-primary/10 text-ambi-primary">
+                <MaterialIcon className="text-[26px]" name={icon} />
               </span>
               <h3 className="mt-5 font-display text-lg font-bold text-ambi-navy">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ambi-muted">{text}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
       </div>

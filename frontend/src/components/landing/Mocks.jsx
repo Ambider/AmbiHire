@@ -6,8 +6,20 @@ export function MatchRing({ value = 92, size = 56 }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`Sample match score ${value}%`}>
       <svg viewBox="0 0 56 56" className="-rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#E5EAF0" strokeWidth="5" />
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#0F9D91" strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} />
+        <circle cx="28" cy="28" fill="none" r={r} stroke="#E5EAF0" strokeWidth="5" />
+        <circle
+          className="match-ring-progress"
+          cx="28"
+          cy="28"
+          fill="none"
+          r={r}
+          stroke="#0F9D91"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - value / 100)}
+          strokeLinecap="round"
+          strokeWidth="5"
+          style={{ '--ring-dash': c, '--ring-offset': c * (1 - value / 100) }}
+        />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-ambi-navy">{value}%</span>
     </div>

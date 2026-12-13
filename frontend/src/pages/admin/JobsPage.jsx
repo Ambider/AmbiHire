@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Briefcase, Power, Trash2 } from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
 import Card from '../../components/ui/Card.jsx';
-import {
-  deleteAdminJob,
-  getAdminJobs,
-  updateAdminJobStatus,
-} from '../../services/admin.js';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import { deleteAdminJob, getAdminJobs, updateAdminJobStatus } from '../../services/admin.js';
 
 function formatDate(value) {
   const date = new Date(value);
@@ -70,61 +70,76 @@ export default function AdminJobsPage() {
   }
 
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">All Jobs</h1>
-        <p className="mt-1 text-sm text-muted">
-          Review job listings across the platform.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        description="Every job listing on the platform, with close/reopen and delete controls."
+        eyebrow="Admin console"
+        title="All jobs"
+      />
 
       {error && (
-        <Card className="mb-4 p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
+
       {loading ? (
-        <Card className="p-5 text-sm text-muted">Loading jobs...</Card>
+        <Card className="p-5 text-body text-muted">Loading jobs...</Card>
       ) : jobs.length === 0 ? (
-        <Card className="p-6 text-sm text-muted">No jobs found.</Card>
+        <Card>
+          <EmptyState
+            description="Job listings created by recruiters will appear here."
+            icon={Briefcase}
+            title="No jobs found"
+          />
+        </Card>
       ) : (
         <Card className="overflow-hidden">
+          <CardHeader
+            description={`${jobs.length} ${jobs.length === 1 ? 'listing' : 'listings'} platform-wide`}
+            icon={Briefcase}
+            title="Listings"
+          />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-muted">
+            <table className="tbl min-w-[620px]">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Job Title</th>
-                  <th className="px-5 py-3 font-medium">Company</th>
-                  <th className="px-5 py-3 font-medium">Recruiter</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Posted Date</th>
-                  <th className="px-5 py-3 font-medium">Actions</th>
+                  <th>Job title</th>
+                  <th>Company</th>
+                  <th className="hidden lg:table-cell">Recruiter</th>
+                  <th>Status</th>
+                  <th className="hidden lg:table-cell">Posted</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {jobs.map((job) => (
                   <tr key={job.id}>
-                    <td className="px-5 py-4 font-medium text-ink">{job.title}</td>
-                    <td className="px-5 py-4 text-muted">{job.companyName}</td>
-                    <td className="px-5 py-4 text-muted">
-                      {job.recruiterName ||
-                        job.recruiter?.fullName ||
-                        'Hiring Team'}
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand">
+                          <Briefcase aria-hidden="true" size={15} />
+                        </span>
+                        <span className="font-semibold text-ink">{job.title}</span>
+                      </div>
                     </td>
-                    <td className="px-5 py-4">
-                      <Badge>{job.status}</Badge>
+                    <td className="text-muted">{job.companyName}</td>
+                    <td className="hidden text-muted lg:table-cell">
+                      {job.recruiterName || job.recruiter?.fullName || 'Hiring Team'}
                     </td>
-                    <td className="px-5 py-4 text-muted">
-                      {formatDate(job.createdAt)}
+                    <td>
+                      <Badge dot>{job.status}</Badge>
                     </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3 whitespace-nowrap">
+                    <td className="hidden whitespace-nowrap text-muted lg:table-cell">{formatDate(job.createdAt)}</td>
+                    <td>
+                      <div className="flex items-center justify-end gap-1.5">
                         <button
-                          className="font-medium text-primary hover:text-primary-hover disabled:opacity-50"
+                          className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-surface-secondary disabled:opacity-50"
                           disabled={updatingId === String(job.id)}
                           onClick={() => toggleStatus(job)}
                           type="button"
                         >
+                          <Power aria-hidden="true" size={13} />
                           {updatingId === String(job.id)
                             ? 'Saving...'
                             : job.status === 'OPEN'
@@ -132,14 +147,13 @@ export default function AdminJobsPage() {
                               : 'Reopen'}
                         </button>
                         <button
-                          className="font-medium text-muted hover:text-primary disabled:opacity-50"
+                          className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2.5 text-[12px] font-medium text-muted transition-colors hover:border-status-danger-bg hover:bg-status-danger-bg hover:text-status-danger-text disabled:opacity-50"
                           disabled={deletingId === String(job.id)}
                           onClick={() => handleDelete(job)}
                           type="button"
                         >
-                          {deletingId === String(job.id)
-                            ? 'Deleting...'
-                            : 'Delete'}
+                          <Trash2 aria-hidden="true" size={13} />
+                          {deletingId === String(job.id) ? 'Deleting...' : 'Delete'}
                         </button>
                       </div>
                     </td>

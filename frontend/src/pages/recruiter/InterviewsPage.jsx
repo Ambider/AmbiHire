@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
+import { CalendarDays, Clock3, ExternalLink, Video } from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getRecruiterInterviews } from '../../services/recruiter.js';
 
-function formatDateTime(value) {
+function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'To be confirmed'
@@ -12,9 +16,29 @@ function formatDateTime(value) {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+      }).format(date);
+}
+
+function formatTime(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : new Intl.DateTimeFormat('en', {
         hour: 'numeric',
         minute: '2-digit',
       }).format(date);
+}
+
+function getInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || '?'
+  );
 }
 
 export default function RecruiterInterviewsPage() {
@@ -33,41 +57,49 @@ export default function RecruiterInterviewsPage() {
   }, [user.id]);
 
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">Interviews</h1>
-        <p className="mt-1 text-sm text-muted">
-          View scheduled candidate interviews.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        description="Every interview booked across your requisitions, with candidate, time and meeting link."
+        eyebrow="Recruiter workspace"
+        title="Interviews"
+      />
 
       {error && (
-        <Card className="p-5 text-sm text-red-700" role="alert">
+        <Card className="p-5 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
       {!error && loading && (
-        <Card className="p-5 text-sm text-muted">Loading interviews...</Card>
+        <Card className="p-5 text-body text-muted">Loading interviews...</Card>
       )}
       {!error && !loading && interviews.length === 0 && (
-        <Card className="p-6 text-sm text-muted">
-          No interviews have been scheduled.
+        <Card>
+          <EmptyState
+            description="Schedule an interview from a job's applicant pipeline and it will appear here."
+            icon={CalendarDays}
+            title="No interviews scheduled"
+          />
         </Card>
       )}
       {!error && !loading && interviews.length > 0 && (
         <Card className="overflow-hidden">
+          <CardHeader
+            description={`${interviews.length} ${interviews.length === 1 ? 'interview' : 'interviews'} across your roles`}
+            icon={CalendarDays}
+            title="Scheduled interviews"
+          />
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-muted">
+            <table className="tbl min-w-[560px]">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Candidate Name</th>
-                  <th className="px-5 py-3 font-medium">Job Title</th>
-                  <th className="px-5 py-3 font-medium">Date & Time</th>
-                  <th className="px-5 py-3 font-medium">Meeting Link</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th>Candidate</th>
+                  <th className="hidden md:table-cell">Job title</th>
+                  <th>Date & time</th>
+                  <th>Meeting</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {interviews.map((interview) => {
                   const scheduledAt =
                     interview.scheduledAt || interview.scheduled_at;
@@ -84,28 +116,44 @@ export default function RecruiterInterviewsPage() {
 
                   return (
                     <tr key={interview.id}>
-                      <td className="px-5 py-4 font-medium text-ink">
-                        {candidateName}
+                      <td>
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[10.5px] font-semibold text-brand">
+                            {getInitials(candidateName)}
+                          </span>
+                          <span className="font-semibold text-ink">{candidateName}</span>
+                        </div>
                       </td>
-                      <td className="px-5 py-4 text-muted">{jobTitle}</td>
-                      <td className="whitespace-nowrap px-5 py-4 text-muted">
-                        {formatDateTime(scheduledAt)}
+                      <td className="hidden text-muted md:table-cell">{jobTitle}</td>
+                      <td>
+                        <div className="whitespace-nowrap">
+                          <p className="inline-flex items-center gap-1.5 font-medium text-ink">
+                            <CalendarDays aria-hidden="true" className="text-faint" size={13} />
+                            {formatDate(scheduledAt)}
+                          </p>
+                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-[11.5px] text-faint">
+                            <Clock3 aria-hidden="true" size={12} />
+                            {formatTime(scheduledAt)}
+                          </p>
+                        </div>
                       </td>
-                      <td className="px-5 py-4">
+                      <td>
                         {meetingLink ? (
                           <a
-                            className="font-medium text-primary hover:text-primary-hover"
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-brand hover:text-brand-hover"
                             href={meetingLink}
                             rel="noreferrer"
                             target="_blank"
                           >
-                            Join Meeting
+                            <Video aria-hidden="true" size={13} />
+                            Join meeting
+                            <ExternalLink aria-hidden="true" size={11} />
                           </a>
                         ) : (
-                          <span className="text-muted">Not provided</span>
+                          <span className="text-[12px] text-faint">Not provided</span>
                         )}
                       </td>
-                      <td className="px-5 py-4">
+                      <td>
                         <Badge>{interview.status}</Badge>
                       </td>
                     </tr>

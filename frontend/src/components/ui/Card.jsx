@@ -1,7 +1,7 @@
 export default function Card({ children, className = '', ...props }) {
   return (
     <section
-      className={`rounded-lg border border-border bg-white ${className}`}
+      className={`rounded-xl border border-border bg-surface shadow-card ${className}`}
       {...props}
     >
       {children}

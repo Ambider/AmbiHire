@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
+import { Briefcase, ClipboardList, UserCheck, Users } from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import StatCard from '../../components/ui/StatCard.jsx';
 import { getAdminDashboard } from '../../services/admin.js';
 
 const statLabels = [
-  ['totalCandidates', 'Total Candidates'],
-  ['totalRecruiters', 'Total Recruiters'],
-  ['activeJobs', 'Active Jobs'],
-  ['totalApplications', 'Total Applications'],
+  ['totalCandidates', 'Total candidates', Users, 'brand', 'Registered talent'],
+  ['totalRecruiters', 'Total recruiters', UserCheck, 'accent', 'Hiring accounts'],
+  ['activeJobs', 'Active jobs', Briefcase, 'success', 'Open requisitions'],
+  ['totalApplications', 'Total applications', ClipboardList, 'neutral', 'Platform-wide'],
 ];
 
 function formatDate(value) {
@@ -19,6 +24,18 @@ function formatDate(value) {
         day: 'numeric',
         year: 'numeric',
       }).format(date);
+}
+
+function getInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || '?'
+  );
 }
 
 export default function AdminDashboardPage() {
@@ -35,59 +52,64 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
-        <p className="mt-1 text-sm text-muted">
-          Overview of the AmbiHire platform.
-        </p>
-      </header>
+      <PageHeader
+        description="Platform-wide numbers and the newest accounts created on AmbiHire."
+        eyebrow="Admin console"
+        title="Platform overview"
+      />
 
       {error && (
-        <Card className="p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
 
-      <section
-        aria-label="Platform statistics"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {statLabels.map(([key, label]) => (
-          <Card className="p-5" key={key}>
-            <p className="text-sm text-muted">{label}</p>
-            <p className="mt-2 text-2xl font-semibold">
-              {dashboard ? dashboard[key] ?? 0 : '—'}
-            </p>
-          </Card>
+      <section aria-label="Platform statistics" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {statLabels.map(([key, label, Icon, tone, hint]) => (
+          <StatCard
+            hint={hint}
+            icon={Icon}
+            key={key}
+            label={label}
+            tone={tone}
+            value={dashboard ? dashboard[key] ?? 0 : '—'}
+          />
         ))}
       </section>
 
       <Card className="overflow-hidden">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="font-semibold">Recent Signups</h2>
-        </div>
+        <CardHeader
+          description="The most recent candidate and recruiter accounts"
+          icon={Users}
+          title="Recent signups"
+        />
         {dashboard?.recentSignups?.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-muted">
+            <table className="tbl min-w-[560px]">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Name</th>
-                  <th className="px-5 py-3 font-medium">Email</th>
-                  <th className="px-5 py-3 font-medium">Role</th>
-                  <th className="px-5 py-3 font-medium">Joined Date</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Joined</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {dashboard.recentSignups.map((user) => (
                   <tr key={user.id}>
-                    <td className="px-5 py-4 font-medium text-ink">
-                      {user.fullName}
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-[10.5px] font-semibold text-muted">
+                          {getInitials(user.fullName)}
+                        </span>
+                        <span className="font-semibold text-ink">{user.fullName}</span>
+                      </div>
                     </td>
-                    <td className="px-5 py-4 text-muted">{user.email}</td>
-                    <td className="px-5 py-4">
+                    <td className="text-muted">{user.email}</td>
+                    <td>
                       <Badge>{user.role}</Badge>
                     </td>
-                    <td className="px-5 py-4 text-muted">
+                    <td className="whitespace-nowrap text-muted">
                       {formatDate(user.createdAt)}
                     </td>
                   </tr>
@@ -96,9 +118,13 @@ export default function AdminDashboardPage() {
             </table>
           </div>
         ) : dashboard ? (
-          <p className="p-5 text-sm text-muted">No recent signups.</p>
+          <EmptyState
+            description="New candidate and recruiter accounts will be listed here."
+            icon={Users}
+            title="No signups yet"
+          />
         ) : (
-          <p className="p-5 text-sm text-muted">Loading signups...</p>
+          <p className="p-5 text-body text-muted">Loading signups...</p>
         )}
       </Card>
     </div>

@@ -1,12 +1,17 @@
-export default function Input({ label, id, className = '', ...props }) {
+export default function Input({ label, hint, id, className = '', ...props }) {
   return (
-    <label className="block text-sm font-medium text-ink" htmlFor={id}>
-      {label && <span className="mb-1.5 block">{label}</span>}
+    <label className="block text-left" htmlFor={id}>
+      {label && (
+        <span className="mb-1.5 block text-[12px] font-semibold text-muted">
+          {label}
+        </span>
+      )}
       <input
         id={id}
-        className={`w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 ${className}`}
+        className={`field ${className}`}
         {...props}
       />
+      {hint && <span className="mt-1.5 block text-small text-faint">{hint}</span>}
     </label>
   );
 }

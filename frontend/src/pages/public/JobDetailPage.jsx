@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BriefcaseBusiness, Building2, MapPin } from 'lucide-react';
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  MapPin,
+  Wallet,
+} from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -22,6 +30,18 @@ function getSkills(job) {
     .split(/[,\n]/)
     .map((skill) => skill.trim())
     .filter(Boolean);
+}
+
+function companyInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'AH'
+  );
 }
 
 export default function JobDetailPage() {
@@ -103,92 +123,171 @@ export default function JobDetailPage() {
     }
   }
 
+  const applyLabel = applied
+    ? 'Application submitted'
+    : submitting
+      ? 'Applying...'
+      : 'Apply now';
+
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <Link
-        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover"
+        className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors hover:text-brand"
         to="/jobs"
       >
-        <ArrowLeft size={16} aria-hidden="true" />
+        <ArrowLeft aria-hidden="true" size={15} />
         Back to jobs
       </Link>
 
-      {loading && (
-        <Card className="p-6 text-sm text-muted">Loading job details...</Card>
-      )}
+      {loading && <Card className="p-6 text-body text-muted">Loading job details...</Card>}
       {!loading && error && (
-        <Card className="p-6 text-sm text-red-700" role="alert">
+        <Card className="p-6 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
+
       {!loading && job && (
-        <Card className="p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-            <div>
-              <h1 className="text-2xl font-semibold">{job.title}</h1>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-                <span className="inline-flex items-center gap-2">
-                  <Building2 size={16} aria-hidden="true" />
-                  {job.companyName}
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <MapPin size={16} aria-hidden="true" />
-                  {job.location}
-                </span>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-5">
+            <Card className="p-5 sm:p-6">
+              <div className="flex flex-col gap-5">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-tint font-display text-[16px] font-bold text-brand">
+                    {companyInitials(job.companyName)}
+                  </span>
+                  <div className="min-w-0">
+                    <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">
+                      {job.title}
+                    </h1>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 aria-hidden="true" size={15} />
+                        {job.companyName}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin aria-hidden="true" size={15} />
+                        {job.location}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {job.status && job.status !== 'OPEN' ? (
+                    <Badge tone="neutral" dot>
+                      No longer accepting applications
+                    </Badge>
+                  ) : (
+                    <Badge tone="accent" dot>
+                      Accepting applications
+                    </Badge>
+                  )}
+                  {job.jobType && <Badge tone="brand">{jobTypeLabels[job.jobType] || job.jobType}</Badge>}
+                  {job.experienceRequired && <Badge tone="neutral">{job.experienceRequired}</Badge>}
+                </div>
+
+                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-small text-faint">
+                    {applied
+                      ? 'Your application is on its way to the hiring team.'
+                      : user && user.role !== 'CANDIDATE'
+                        ? 'Sign in with a candidate account to apply.'
+                        : 'One profile, one click — no cover letter required.'}
+                  </p>
+                  <Button
+                    className="w-full sm:w-auto"
+                    disabled={applied || submitting}
+                    onClick={handleApply}
+                    type="button"
+                  >
+                    {applied ? (
+                      <CheckCircle2 aria-hidden="true" size={16} />
+                    ) : (
+                      <BriefcaseBusiness aria-hidden="true" size={16} />
+                    )}
+                    {applyLabel}
+                  </Button>
+                </div>
+                {applicationError && (
+                  <p className="text-body text-status-danger-text" role="alert">
+                    {applicationError}
+                  </p>
+                )}
               </div>
-            </div>
-            <Button
-              className="inline-flex items-center justify-center gap-2"
-              disabled={applied || submitting}
-              onClick={handleApply}
-              type="button"
-            >
-              <BriefcaseBusiness size={16} aria-hidden="true" />
-              {applied ? 'Application submitted' : submitting ? 'Applying...' : 'Apply Now'}
-            </Button>
+            </Card>
+
+            <Card className="p-5 sm:p-6">
+              <h2 className="font-display text-[16px] font-semibold text-ink">About the role</h2>
+              <p className="mt-3 whitespace-pre-line text-body leading-6 text-muted">
+                {job.description}
+              </p>
+            </Card>
+
+            <Card className="p-5 sm:p-6">
+              <h2 className="font-display text-[16px] font-semibold text-ink">
+                Required skills
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {getSkills(job).length ? (
+                  getSkills(job).map((skill) => (
+                    <span
+                      className="rounded-md border border-border bg-surface px-2.5 py-1 text-[12px] font-medium text-muted"
+                      key={skill}
+                    >
+                      {skill}
+                    </span>
+                  ))
+                ) : (
+                  <p className="text-body text-muted">No specific skills listed.</p>
+                )}
+              </div>
+            </Card>
           </div>
 
-          <div className="mt-6 grid gap-4 border-y border-border py-5 text-sm sm:grid-cols-3">
-            <div>
-              <p className="text-muted">Salary range</p>
-              <p className="mt-1 font-medium">{job.salaryRange || 'Not specified'}</p>
-            </div>
-            <div>
-              <p className="text-muted">Job type</p>
-              <p className="mt-1 font-medium">
-                {jobTypeLabels[job.jobType] || job.jobType || 'Not specified'}
-              </p>
-            </div>
-            <div>
-              <p className="text-muted">Experience</p>
-              <p className="mt-1 font-medium">
-                {job.experienceRequired || 'Not specified'}
-              </p>
-            </div>
-          </div>
-
-          <section className="mt-6">
-            <h2 className="text-lg font-semibold">About the role</h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted">
-              {job.description}
-            </p>
-          </section>
-
-          <section className="mt-6">
-            <h2 className="text-lg font-semibold">Required skills</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {getSkills(job).map((skill) => (
-                <Badge key={skill}>{skill}</Badge>
-              ))}
-            </div>
-          </section>
-
-          {applicationError && (
-            <p className="mt-5 text-sm text-red-700" role="alert">
-              {applicationError}
-            </p>
-          )}
-        </Card>
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <Card>
+              <div className="border-b border-border px-5 py-3.5">
+                <h2 className="font-display text-[15px] font-semibold text-ink">Role snapshot</h2>
+              </div>
+              <dl className="divide-y divide-border">
+                {[
+                  {
+                    label: 'Salary range',
+                    value: job.salaryRange || 'Not specified',
+                    icon: Wallet,
+                  },
+                  {
+                    label: 'Job type',
+                    value: jobTypeLabels[job.jobType] || job.jobType || 'Not specified',
+                    icon: BriefcaseBusiness,
+                  },
+                  {
+                    label: 'Experience',
+                    value: job.experienceRequired || 'Not specified',
+                    icon: CalendarClock,
+                  },
+                  {
+                    label: 'Location',
+                    value: job.location || 'Not specified',
+                    icon: MapPin,
+                  },
+                ].map(({ label, value, icon: Icon }) => (
+                  <div className="flex items-start gap-3 px-5 py-3.5" key={label}>
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-muted">
+                      <Icon aria-hidden="true" size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-faint">
+                        {label}
+                      </dt>
+                      <dd className="mt-0.5 text-[13px] font-medium text-ink">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+          </aside>
+        </div>
       )}
     </div>
   );

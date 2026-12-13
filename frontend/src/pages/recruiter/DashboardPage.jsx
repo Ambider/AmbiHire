@@ -1,16 +1,42 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Briefcase,
+  CalendarDays,
+  CheckCircle2,
+  ClipboardList,
+  Plus,
+  Users,
+} from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
+import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import StatCard from '../../components/ui/StatCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getRecruiterDashboard } from '../../services/recruiter.js';
 
 const statLabels = [
-  ['activeJobs', 'Active Jobs'],
-  ['totalApplicants', 'Total Applicants'],
-  ['shortlisted', 'Shortlisted'],
-  ['upcomingInterviews', 'Upcoming Interviews'],
+  ['activeJobs', 'Active jobs', Briefcase, 'brand', 'Live listings'],
+  ['totalApplicants', 'Total applicants', Users, 'accent', 'Across all roles'],
+  ['shortlisted', 'Shortlisted', CheckCircle2, 'success', 'Moved past screening'],
+  ['upcomingInterviews', 'Upcoming interviews', CalendarDays, 'warning', 'Scheduled ahead'],
 ];
+
+function getInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || '?'
+  );
+}
 
 export default function RecruiterDashboardPage() {
   const { user } = useAuth();
@@ -27,74 +53,86 @@ export default function RecruiterDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold">Recruiter Dashboard</h1>
-          <p className="mt-1 text-sm text-muted">
-            Welcome, {user.fullName || 'Recruiter'}
-          </p>
-        </div>
-        <Link
-          className="self-start rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover sm:self-auto"
-          to="/recruiter/jobs/new"
-        >
-          Post a Job
-        </Link>
-      </header>
+      <PageHeader
+        description={`Welcome, ${user.fullName || 'Recruiter'} — here is how your hiring desk is doing today.`}
+        eyebrow="Recruiter workspace"
+        title="Recruiter dashboard"
+      >
+        <Button to="/recruiter/jobs/new">
+          <Plus aria-hidden="true" size={16} />
+          Post a job
+        </Button>
+      </PageHeader>
 
       {error && (
-        <Card className="p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
 
-      <section
-        aria-label="Recruiter statistics"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {statLabels.map(([key, label]) => (
-          <Card className="p-5" key={key}>
-            <p className="text-sm text-muted">{label}</p>
-            <p className="mt-2 text-2xl font-semibold">
-              {dashboard ? dashboard[key] ?? 0 : '—'}
-            </p>
-          </Card>
+      <section aria-label="Recruiter statistics" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {statLabels.map(([key, label, Icon, tone, hint]) => (
+          <StatCard
+            hint={hint}
+            icon={Icon}
+            key={key}
+            label={label}
+            tone={tone}
+            value={dashboard ? dashboard[key] ?? 0 : '—'}
+          />
         ))}
       </section>
 
       <Card className="overflow-hidden">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="font-semibold">Recent Applicants</h2>
-        </div>
+        <CardHeader
+          action={
+            <Link
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:text-brand-hover"
+              to="/recruiter/jobs"
+            >
+              Manage jobs
+              <ArrowRight aria-hidden="true" size={14} />
+            </Link>
+          }
+          icon={ClipboardList}
+          title="Recent applicants"
+          description="The latest candidates who applied to your roles"
+        />
         {dashboard?.recentApplicants?.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-muted">
+            <table className="tbl min-w-[560px]">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Candidate Name</th>
-                  <th className="px-5 py-3 font-medium">Job Title</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Details</th>
+                  <th>Candidate</th>
+                  <th>Job title</th>
+                  <th>Status</th>
+                  <th className="text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {dashboard.recentApplicants.map((applicant) => (
                   <tr key={applicant.id}>
-                    <td className="px-5 py-4 font-medium text-ink">
-                      {applicant.candidateName}
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[10.5px] font-semibold text-brand">
+                          {getInitials(applicant.candidateName)}
+                        </span>
+                        <span className="font-medium text-ink">
+                          {applicant.candidateName || 'Candidate'}
+                        </span>
+                      </div>
                     </td>
-                    <td className="px-5 py-4 text-muted">
-                      {applicant.jobTitle}
-                    </td>
-                    <td className="px-5 py-4">
+                    <td className="text-muted">{applicant.jobTitle}</td>
+                    <td>
                       <Badge>{applicant.status}</Badge>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="text-right">
                       <Link
-                        className="font-medium text-primary hover:text-primary-hover"
+                        className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand hover:text-brand-hover"
                         to={`/recruiter/jobs/${applicant.jobId}/applicants`}
                       >
                         View
+                        <ArrowRight aria-hidden="true" size={13} />
                       </Link>
                     </td>
                   </tr>
@@ -103,9 +141,13 @@ export default function RecruiterDashboardPage() {
             </table>
           </div>
         ) : dashboard ? (
-          <p className="p-5 text-sm text-muted">No applicants yet.</p>
+          <EmptyState
+            description="When candidates apply to your open roles they will appear here."
+            icon={Users}
+            title="No applicants yet"
+          />
         ) : (
-          <p className="p-5 text-sm text-muted">Loading applicants...</p>
+          <p className="p-5 text-body text-muted">Loading applicants...</p>
         )}
       </Card>
     </div>

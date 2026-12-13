@@ -34,15 +34,15 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-ambi-navy text-white/75">
-      <div className="mx-auto grid max-w-site gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
+    <footer className="bg-[#0B1B2B] text-white/65">
+      <div className="mx-auto grid max-w-site gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:px-8 lg:py-16">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed">
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
             AmbiHire connects candidates, recruiters and platform admins in one
             intelligent recruitment ecosystem.
           </p>
-          <div className="mt-6 flex gap-3">
+          <div className="mt-6 flex gap-2.5">
             {[
               ["work", "Professional network"],
               ["alternate_email", "Social profile"],
@@ -51,33 +51,33 @@ export default function Footer() {
               <span
                 key={icon}
                 title={`${label} (coming soon)`}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/70"
               >
-                <MaterialIcon name={icon} className="text-[20px]" />
+                <MaterialIcon name={icon} className="text-[18px]" />
               </span>
             ))}
           </div>
         </div>
         {COLUMNS.map(({ title, links }) => (
           <div key={title}>
-            <h3 className="font-display text-sm font-bold text-white">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
               {title}
             </h3>
             <ul className="mt-4 space-y-3 text-sm">
               {links.map(([label, to]) => (
                 <li key={label}>
                   {!to && (
-                    <span title="Coming soon" className="cursor-default">
+                    <span title="Coming soon" className="cursor-default text-white/45">
                       {label}
                     </span>
                   )}
                   {to?.startsWith("#") && (
-                    <Link className="hover:text-white" to={`/${to}`}>
+                    <Link className="text-white/70 transition-colors hover:text-white" to={`/${to}`}>
                       {label}
                     </Link>
-                  )}{" "}
+                  )}
                   {to?.startsWith("/") && (
-                    <Link className="hover:text-white" to={to}>
+                    <Link className="text-white/70 transition-colors hover:text-white" to={to}>
                       {label}
                     </Link>
                   )}
@@ -87,8 +87,11 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10 py-6 text-center text-sm">
-        &copy; 2026 AmbiHire. All rights reserved.
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-site flex-col items-center justify-between gap-2 px-4 py-6 text-[13px] text-white/45 sm:flex-row sm:px-6 lg:px-8">
+          <p>&copy; 2026 AmbiHire. All rights reserved.</p>
+          <p>Intelligent hiring. Human decisions.</p>
+        </div>
       </div>
     </footer>
   );

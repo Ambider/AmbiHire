@@ -1,29 +1,57 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Clock3, Video } from 'lucide-react';
+import { CalendarDays, CalendarX2, Clock3, Video } from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
+import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getMyInterviews } from '../../services/candidate.js';
 
-function formatDate(value) {
+function parseDate(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? 'Date to be confirmed'
-    : new Intl.DateTimeFormat('en', {
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatDate(value) {
+  const date = parseDate(value);
+  return date
+    ? new Intl.DateTimeFormat('en', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
-      }).format(date);
+      }).format(date)
+    : 'Date to be confirmed';
 }
 
 function formatTime(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? 'Time to be confirmed'
-    : new Intl.DateTimeFormat('en', {
+  const date = parseDate(value);
+  return date
+    ? new Intl.DateTimeFormat('en', {
         hour: 'numeric',
         minute: '2-digit',
-      }).format(date);
+      }).format(date)
+    : 'Time to be confirmed';
+}
+
+function DateTile({ value }) {
+  const date = parseDate(value);
+  return (
+    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-surface-secondary/70">
+      {date ? (
+        <>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">
+            {new Intl.DateTimeFormat('en', { month: 'short' }).format(date)}
+          </span>
+          <span className="font-display text-[22px] font-bold leading-tight text-ink">
+            {new Intl.DateTimeFormat('en', { day: 'numeric' }).format(date)}
+          </span>
+        </>
+      ) : (
+        <CalendarDays aria-hidden="true" className="text-faint" size={22} />
+      )}
+    </div>
+  );
 }
 
 export default function CandidateInterviewsPage() {
@@ -49,32 +77,32 @@ export default function CandidateInterviewsPage() {
   }, [user.id]);
 
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">My Interviews</h1>
-        <p className="mt-1 text-sm text-muted">
-          View the details of your scheduled interviews.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        description="Your scheduled conversations with hiring teams, with the date, time and meeting link."
+        eyebrow="Candidate workspace"
+        title="My interviews"
+      />
 
       {error && (
-        <Card className="p-5 text-sm text-red-700" role="alert">
+        <Card className="p-5 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
       {!error && loading && (
-        <Card className="p-5 text-sm text-muted">Loading interviews...</Card>
+        <Card className="p-5 text-body text-muted">Loading interviews...</Card>
       )}
       {!error && !loading && interviews.length === 0 && (
-        <Card className="p-8 text-center">
-          <h2 className="font-semibold">No interviews scheduled</h2>
-          <p className="mt-2 text-sm text-muted">
-            Scheduled interviews will appear here.
-          </p>
+        <Card>
+          <EmptyState
+            description="When a recruiter schedules an interview, it will appear here with its meeting details."
+            icon={CalendarX2}
+            title="No interviews scheduled"
+          />
         </Card>
       )}
       {!error && !loading && interviews.length > 0 && (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {interviews.map((interview) => {
             const scheduledAt =
               interview.scheduledAt ||
@@ -93,44 +121,48 @@ export default function CandidateInterviewsPage() {
 
             return (
               <Card className="p-5 sm:p-6" key={interview.id}>
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div>
-                    <h2 className="text-lg font-semibold">{title}</h2>
-                    <p className="mt-1 text-sm text-muted">{company}</p>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <DateTile value={scheduledAt} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                      <div className="min-w-0">
+                        <h2 className="font-display text-[16px] font-semibold text-ink">
+                          {title}
+                        </h2>
+                        {company && (
+                          <p className="mt-0.5 truncate text-[13px] text-muted">{company}</p>
+                        )}
+                      </div>
+                      <Badge>{interview.status}</Badge>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays aria-hidden="true" size={14} />
+                        {formatDate(scheduledAt)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock3 aria-hidden="true" size={14} />
+                        {formatTime(scheduledAt)}
+                      </span>
+                    </div>
+                    {interview.notes && (
+                      <p className="mt-3 rounded-lg bg-surface-secondary/70 px-3 py-2.5 text-[12.5px] leading-5 text-muted">
+                        <span className="font-semibold text-ink">Notes: </span>
+                        {interview.notes}
+                      </p>
+                    )}
+                    <div className="mt-4">
+                      {meetingLink ? (
+                        <Button href={meetingLink} rel="noreferrer" size="sm" target="_blank">
+                          <Video aria-hidden="true" size={15} />
+                          Join meeting
+                        </Button>
+                      ) : (
+                        <p className="text-small text-faint">Meeting link not available yet.</p>
+                      )}
+                    </div>
                   </div>
-                  <Badge>{interview.status}</Badge>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
-                  <span className="inline-flex items-center gap-2">
-                    <CalendarDays size={16} aria-hidden="true" />
-                    {formatDate(scheduledAt)}
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    <Clock3 size={16} aria-hidden="true" />
-                    {formatTime(scheduledAt)}
-                  </span>
-                </div>
-                {interview.notes && (
-                  <p className="mt-4 text-sm text-muted">
-                    <span className="font-medium text-ink">Notes: </span>
-                    {interview.notes}
-                  </p>
-                )}
-                {meetingLink ? (
-                  <a
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover"
-                    href={meetingLink}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <Video size={16} aria-hidden="true" />
-                    Join Meeting
-                  </a>
-                ) : (
-                  <p className="mt-5 text-sm text-muted">
-                    Meeting link not available.
-                  </p>
-                )}
               </Card>
             );
           })}

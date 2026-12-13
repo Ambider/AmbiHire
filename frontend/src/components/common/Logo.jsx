@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 // light = logo sits on a dark background, so it gets a white chip behind it
-export default function Logo({ light = false, className = 'h-10' }) {
+export default function Logo({ light = false, className = 'h-9' }) {
   return (
     <Link
       to="/"

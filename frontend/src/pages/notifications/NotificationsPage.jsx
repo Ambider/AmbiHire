@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Bell, CalendarDays, CheckCircle, ClipboardList } from 'lucide-react';
+import { Bell, BellOff, CalendarDays, CheckCheck, ClipboardList } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import FilterPills from '../../components/ui/FilterPills.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
 import { useNotifications } from '../../context/NotificationContext.jsx';
 
 const filters = [
@@ -11,6 +15,12 @@ const filters = [
   ['APPLICATION', 'Applications'],
   ['INTERVIEW', 'Interviews'],
 ];
+
+const typeStyles = {
+  APPLICATION: { icon: ClipboardList, chip: 'bg-brand-tint text-brand' },
+  INTERVIEW: { icon: CalendarDays, chip: 'bg-status-warning-bg text-status-warning-text' },
+  DEFAULT: { icon: Bell, chip: 'bg-surface-secondary text-muted' },
+};
 
 function formatTimestamp(value) {
   const date = new Date(value);
@@ -25,24 +35,12 @@ function formatTimestamp(value) {
       }).format(date);
 }
 
-function NotificationIcon({ type }) {
-  const Icon =
-    type === 'APPLICATION'
-      ? ClipboardList
-      : type === 'INTERVIEW'
-        ? CalendarDays
-        : Bell;
-  return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EBF3F9] text-primary">
-      <Icon aria-hidden="true" size={18} />
-    </span>
-  );
-}
-
 export default function NotificationsPage() {
   const navigate = useNavigate();
   const { notifications, markAsRead, markAllAsRead } = useNotifications();
   const [filter, setFilter] = useState('ALL');
+  const unreadCount = notifications.filter((notification) => !notification.isRead).length;
+
   const visibleNotifications = useMemo(() => {
     const filtered = notifications.filter((notification) => {
       if (filter === 'UNREAD') return !notification.isRead;
@@ -59,83 +57,88 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
+    <div className="space-y-5">
+      <PageHeader
+        description="Application updates and interview notices from your hiring teams."
+        eyebrow="Inbox"
+        title="Notifications"
+      >
         <Button
-          className="self-start sm:self-auto"
-          disabled={!notifications.some((notification) => !notification.isRead)}
+          disabled={!unreadCount}
           onClick={markAllAsRead}
           type="button"
+          variant="secondary"
         >
+          <CheckCheck aria-hidden="true" size={16} />
           Mark all as read
         </Button>
-      </header>
+      </PageHeader>
 
-      <div aria-label="Filter notifications" className="flex flex-wrap gap-2">
-        {filters.map(([value, label]) => (
-          <button
-            aria-pressed={filter === value}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-              filter === value
-                ? 'border-primary bg-primary text-white'
-                : 'border-[#E2E8F0] bg-white text-muted hover:border-primary hover:text-primary'
-            }`}
-            key={value}
-            onClick={() => setFilter(value)}
-            type="button"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        counts={{ ALL: notifications.length, UNREAD: unreadCount }}
+        label="Filter notifications"
+        onChange={setFilter}
+        options={filters}
+        value={filter}
+      />
 
       {visibleNotifications.length ? (
-        <Card className="!border-[#E2E8F0] divide-y divide-[#E2E8F0] overflow-hidden">
-          {visibleNotifications.map((notification) => (
-            <button
-              className={`flex w-full items-start gap-3 px-4 py-4 text-left transition-colors hover:bg-[#EBF3F9]/60 sm:px-5 ${
-                notification.isRead ? 'bg-white' : 'bg-[#EBF3F9]/50'
-              }`}
-              key={notification.id}
-              onClick={() => openNotification(notification)}
-              type="button"
-            >
-              <NotificationIcon type={notification.type} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-start justify-between gap-3">
-                  <span className="text-sm font-semibold text-ink">
-                    {notification.title}
-                  </span>
-                  {!notification.isRead && (
+        <Card className="overflow-hidden">
+          <CardHeader
+            description={`${unreadCount} unread of ${notifications.length} notifications`}
+            icon={Bell}
+            title="Activity"
+          />
+          <ul className="divide-y divide-border">
+            {visibleNotifications.map((notification) => {
+              const style = typeStyles[notification.type] || typeStyles.DEFAULT;
+              const Icon = style.icon;
+              return (
+                <li key={notification.id}>
+                  <button
+                    className={`flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface-secondary/50 ${
+                      notification.isRead ? '' : 'bg-brand-tint/60'
+                    }`}
+                    onClick={() => openNotification(notification)}
+                    type="button"
+                  >
                     <span
-                      aria-label="Unread"
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
-                    />
-                  )}
-                </span>
-                <span className="mt-1 block text-sm text-muted">
-                  {notification.message}
-                </span>
-                <span className="mt-2 block text-xs text-muted">
-                  {formatTimestamp(notification.createdAt)}
-                </span>
-              </span>
-            </button>
-          ))}
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${style.chip}`}
+                    >
+                      <Icon aria-hidden="true" size={17} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="text-[13.5px] font-semibold text-ink">
+                          {notification.title}
+                        </span>
+                        {!notification.isRead && (
+                          <span
+                            aria-label="Unread"
+                            className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand"
+                          />
+                        )}
+                      </span>
+                      <span className="mt-1 block text-[12.5px] leading-5 text-muted">
+                        {notification.message}
+                      </span>
+                      <span className="mt-1.5 block text-[11px] text-faint">
+                        {formatTimestamp(notification.createdAt)}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
       ) : (
-        <Card className="!border-[#E2E8F0] flex flex-col items-center px-5 py-12 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EBF3F9] text-primary">
-            {filter === 'INTERVIEW' ? (
-              <CalendarDays aria-hidden="true" size={24} />
-            ) : filter === 'APPLICATION' ? (
-              <ClipboardList aria-hidden="true" size={24} />
-            ) : (
-              <CheckCircle aria-hidden="true" size={24} />
-            )}
-          </span>
-          <p className="mt-4 font-semibold text-ink">No notifications yet</p>
+        <Card>
+          <EmptyState
+            description="Updates about your applications and interviews will land here."
+            icon={BellOff}
+            title="Nothing here yet"
+          />
         </Card>
       )}
     </div>

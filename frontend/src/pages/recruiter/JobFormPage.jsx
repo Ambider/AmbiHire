@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Building2 } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
 import Input from '../../components/ui/Input.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import Select from '../../components/ui/Select.jsx';
+import Textarea from '../../components/ui/Textarea.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
   createJob,
@@ -93,60 +98,59 @@ export default function RecruiterJobFormPage() {
   }
 
   if (loading) {
-    return <Card className="p-5 text-sm text-muted">Loading job...</Card>;
+    return <Card className="p-5 text-body text-muted">Loading job...</Card>;
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">
-          {id ? 'Edit Job' : 'Post a Job'}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Add clear details to help candidates understand the role.
-        </p>
-      </header>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader
+        description="Clear role details get better candidates — pay range and experience are shown up front."
+        eyebrow="Recruiter workspace"
+        title={id ? 'Edit job' : 'Post a job'}
+      />
 
-      <Card className="p-5 sm:p-7">
-        {error && (
-          <p className="mb-4 text-sm text-red-700" role="alert">
-            {error}
-          </p>
-        )}
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              id="job-title"
-              label="Job Title"
-              name="title"
-              onChange={updateField}
-              required
-              value={form.title}
-            />
-            <Input
-              id="company-name"
-              label="Company Name"
-              name="companyName"
-              onChange={updateField}
-              required
-              value={form.companyName}
-            />
-            <Input
-              id="job-location"
-              label="Location"
-              name="location"
-              onChange={updateField}
-              required
-              value={form.location}
-            />
-            <label
-              className="block text-sm font-medium text-ink"
-              htmlFor="job-type"
-            >
-              Job Type
-              <select
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+      <Card className="overflow-hidden">
+        <CardHeader
+          icon={Building2}
+          title="Role details"
+          description="Required fields are marked by the browser when left empty"
+        />
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-6 p-5 sm:p-6">
+            {error && (
+              <p className="rounded-lg bg-status-danger-bg px-3 py-2 text-[12.5px] font-medium text-status-danger-text" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                id="job-title"
+                label="Job title"
+                name="title"
+                onChange={updateField}
+                required
+                value={form.title}
+              />
+              <Input
+                id="company-name"
+                label="Company name"
+                name="companyName"
+                onChange={updateField}
+                required
+                value={form.companyName}
+              />
+              <Input
+                id="job-location"
+                label="Location"
+                name="location"
+                onChange={updateField}
+                required
+                value={form.location}
+              />
+              <Select
                 id="job-type"
+                label="Job type"
                 name="jobType"
                 onChange={updateField}
                 value={form.jobType}
@@ -156,59 +160,60 @@ export default function RecruiterJobFormPage() {
                     {label}
                   </option>
                 ))}
-              </select>
-            </label>
-            <Input
-              id="job-experience"
-              label="Experience Required"
-              name="experienceRequired"
-              onChange={updateField}
-              placeholder="e.g. 2-4 years"
-              value={form.experienceRequired}
-            />
-            <Input
-              id="job-salary"
-              label="Salary Range"
-              name="salaryRange"
-              onChange={updateField}
-              placeholder="e.g. ₹12-18 LPA"
-              value={form.salaryRange}
-            />
-            <div className="sm:col-span-2">
+              </Select>
               <Input
-                id="job-skills"
-                label="Skills Required"
-                name="skillsRequired"
+                id="job-experience"
+                label="Experience required"
+                name="experienceRequired"
                 onChange={updateField}
-                placeholder="React, JavaScript, REST APIs"
-                value={form.skillsRequired}
+                placeholder="e.g. 2-4 years"
+                value={form.experienceRequired}
+              />
+              <Input
+                id="job-salary"
+                label="Salary range"
+                name="salaryRange"
+                onChange={updateField}
+                placeholder="e.g. ₹12-18 LPA"
+                value={form.salaryRange}
+              />
+              <div className="sm:col-span-2">
+                <Input
+                  hint="Separate skills with commas — they appear as chips on the job page."
+                  id="job-skills"
+                  label="Skills required"
+                  name="skillsRequired"
+                  onChange={updateField}
+                  placeholder="React, JavaScript, REST APIs"
+                  value={form.skillsRequired}
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-5">
+              <Textarea
+                className="min-h-44"
+                hint="Shown to candidates on the public job page."
+                id="job-description"
+                label="Job description"
+                name="description"
+                onChange={updateField}
+                required
+                value={form.description}
               />
             </div>
           </div>
-          <label
-            className="block text-sm font-medium text-ink"
-            htmlFor="job-description"
-          >
-            Job Description
-            <textarea
-              className="mt-1.5 min-h-40 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-              id="job-description"
-              name="description"
-              onChange={updateField}
-              required
-              value={form.description}
-            />
-          </label>
-          <div className="flex flex-wrap gap-3">
+
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-border bg-surface-secondary/40 px-5 py-4 sm:px-6">
             <Button disabled={saving} type="submit">
               {saving
                 ? 'Saving...'
                 : id
-                  ? 'Save Changes'
-                  : 'Publish Job'}
+                  ? 'Save changes'
+                  : 'Publish job'}
             </Button>
             <Link
-              className="inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-gray-50"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-secondary"
               to="/recruiter/jobs"
             >
               Cancel

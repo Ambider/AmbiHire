@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
   Award,
   Banknote,
   Briefcase,
@@ -12,15 +13,19 @@ import {
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import StatCard from '../../components/ui/StatCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getCandidateDashboard } from '../../services/candidate.js';
 import { listJobs } from '../../services/jobs.js';
 
 const statLabels = [
-  ['applications', 'Applications', Briefcase],
-  ['shortlisted', 'Shortlisted', CheckCircle],
-  ['interviews', 'Interviews', Calendar],
-  ['hired', 'Hired', Award],
+  ['applications', 'Applications', Briefcase, 'brand'],
+  ['shortlisted', 'Shortlisted', CheckCircle, 'accent'],
+  ['interviews', 'Interviews', Calendar, 'warning'],
+  ['hired', 'Hired', Award, 'success'],
 ];
 
 function formatDate(value) {
@@ -32,6 +37,18 @@ function formatDate(value) {
         day: 'numeric',
         year: 'numeric',
       }).format(date);
+}
+
+function companyInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'AH'
+  );
 }
 
 export default function CandidateDashboardPage() {
@@ -74,90 +91,98 @@ export default function CandidateDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            Welcome, {user.fullName || 'Candidate'}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            Keep track of your job search and applications.
-          </p>
-        </div>
-        <Button
-          className="self-start sm:self-auto"
-          onClick={() => navigate('/candidate/jobs')}
-          type="button"
-        >
-          Browse Jobs
+      <PageHeader
+        description="Keep track of your job search, applications and interviews in one place."
+        eyebrow="Candidate workspace"
+        title={`Welcome back, ${user.fullName || 'Candidate'}`}
+      >
+        <Button onClick={() => navigate('/candidate/jobs')} type="button">
+          <Briefcase aria-hidden="true" size={16} />
+          Browse jobs
         </Button>
-      </header>
+      </PageHeader>
 
       {error && (
-        <Card className="!border-[#E2E8F0] p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
 
-      <section aria-label="Application statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {statLabels.map(([key, label, Icon]) => (
-          <Card
-            className="flex items-start justify-between gap-4 !border-[#E2E8F0] p-5 transition hover:!border-[#005A9C]/40"
+      <section aria-label="Application statistics" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {statLabels.map(([key, label, Icon, tone]) => (
+          <StatCard
+            hint={`${
+              key === 'applications'
+                ? 'Total submitted'
+                : key === 'shortlisted'
+                  ? 'Moved past screening'
+                  : key === 'interviews'
+                    ? 'Scheduled conversations'
+                    : 'Offers accepted'
+            }`}
+            icon={Icon}
             key={key}
-          >
-            <div>
-              <p className="text-sm text-muted">{label}</p>
-              <p className="mt-3 text-[28px] font-bold leading-none text-ink">
-                {dashboard ? dashboard.stats[key] : '—'}
-              </p>
-            </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#EBF3F9] text-primary">
-              <Icon aria-hidden="true" size={20} />
-            </span>
-          </Card>
+            label={label}
+            tone={tone}
+            value={dashboard ? dashboard.stats[key] : '—'}
+          />
         ))}
       </section>
 
       <section aria-labelledby="recommended-jobs-title">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold" id="recommended-jobs-title">
-            Recommended Jobs
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-[16px] font-semibold text-ink" id="recommended-jobs-title">
+            Recommended jobs
           </h2>
           <Link
-            className="text-sm font-medium text-primary hover:text-primary-hover"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:text-brand-hover"
             to="/candidate/jobs"
           >
-            View All
+            View all
+            <ArrowRight aria-hidden="true" size={14} />
           </Link>
         </div>
         {jobsError ? (
-          <Card className="!border-[#E2E8F0] p-4 text-sm text-red-700" role="alert">
+          <Card className="p-4 text-body text-status-danger-text" role="alert">
             {jobsError}
           </Card>
         ) : recommendedJobs === null ? (
-          <Card className="!border-[#E2E8F0] p-5 text-sm text-muted">Loading recommended jobs...</Card>
+          <Card className="p-5 text-body text-muted">Loading recommended jobs...</Card>
         ) : recommendedJobs.length ? (
           <div className="grid gap-4 sm:grid-cols-2">
             {recommendedJobs.map((job) => (
               <Link
-                className="block rounded-lg border border-[#E2E8F0] bg-white p-4 transition hover:border-[#005A9C]/40"
+                className="group flex flex-col rounded-xl border border-border bg-surface p-4 shadow-card transition-colors hover:border-brand/35"
                 key={job.id}
                 to={`/jobs/${job.id}`}
               >
-                <h3 className="font-semibold text-ink transition-colors hover:text-primary">
-                  {job.title}
-                </h3>
-                <p className="mt-1 text-sm text-muted">{job.companyName}</p>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-tint font-display text-[12px] font-bold text-brand">
+                    {companyInitials(job.companyName)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-display text-[14.5px] font-semibold text-ink transition-colors group-hover:text-brand">
+                      {job.title}
+                    </h3>
+                    <p className="mt-0.5 truncate text-[12px] text-muted">{job.companyName}</p>
+                  </div>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="mt-1 shrink-0 text-faint transition-colors group-hover:text-brand"
+                    size={16}
+                  />
+                </div>
+                <div className="mt-3.5 flex flex-wrap gap-x-4 gap-y-2 text-[12px] text-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin aria-hidden="true" size={15} />
+                    <MapPin aria-hidden="true" size={13} />
                     {job.location || 'Location not specified'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Banknote aria-hidden="true" size={15} />
+                    <Banknote aria-hidden="true" size={13} />
                     {job.salaryRange || 'Salary not listed'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock3 aria-hidden="true" size={15} />
+                    <Clock3 aria-hidden="true" size={13} />
                     {job.experienceRequired || 'Experience not specified'}
                   </span>
                 </div>
@@ -165,40 +190,41 @@ export default function CandidateDashboardPage() {
             ))}
           </div>
         ) : (
-          <Card className="!border-[#E2E8F0] p-5 text-sm text-muted">No open jobs right now.</Card>
+          <Card className="p-5 text-body text-muted">No open jobs right now.</Card>
         )}
       </section>
 
-      <Card className="!border-[#E2E8F0] overflow-hidden">
-        <div className="border-b border-border px-5 py-4">
-          <h2 className="font-semibold">Recent Applications</h2>
-        </div>
+      <Card className="overflow-hidden">
+        <CardHeader icon={Briefcase} title="Recent applications" />
         {dashboard?.recentApplications.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase text-muted">
+            <table className="tbl">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3 font-medium">Job Title</th>
-                  <th className="px-5 py-3 font-medium">Company</th>
-                  <th className="px-5 py-3 font-medium">Applied Date</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th>Job title</th>
+                  <th className="hidden sm:table-cell">Company</th>
+                  <th className="hidden md:table-cell">Applied</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {dashboard.recentApplications.map((application) => (
                   <tr key={application.id}>
-                    <td className="px-5 py-4 font-medium text-ink">
+                    <td className="min-w-0 font-medium text-ink">
                       {application.jobTitle || application.job?.title || 'Job'}
+                      <span className="mt-0.5 block text-[11.5px] font-normal text-faint sm:hidden">
+                        {application.companyName || application.job?.companyName || '—'}
+                      </span>
                     </td>
-                    <td className="px-5 py-4 text-muted">
+                    <td className="hidden text-muted sm:table-cell">
                       {application.companyName ||
                         application.job?.companyName ||
                         '—'}
                     </td>
-                    <td className="px-5 py-4 text-muted">
+                    <td className="hidden whitespace-nowrap text-muted md:table-cell">
                       {formatDate(application.appliedAt || application.createdAt)}
                     </td>
-                    <td className="px-5 py-4">
+                    <td>
                       <Badge>{application.status}</Badge>
                     </td>
                   </tr>
@@ -207,21 +233,18 @@ export default function CandidateDashboardPage() {
             </table>
           </div>
         ) : dashboard ? (
-          <div className="flex flex-col items-center px-5 py-8 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF3F9] text-primary">
-              <Briefcase aria-hidden="true" size={21} />
-            </span>
-            <p className="mt-3 text-sm font-medium text-ink">No applications yet</p>
-            <Button
-              className="mt-4"
-              onClick={() => navigate('/candidate/jobs')}
-              type="button"
-            >
-              Browse Jobs
-            </Button>
-          </div>
+          <EmptyState
+            action={
+              <Button onClick={() => navigate('/candidate/jobs')} type="button">
+                Browse jobs
+              </Button>
+            }
+            description="Applications you submit will show up here with their live status."
+            icon={Briefcase}
+            title="No applications yet"
+          />
         ) : (
-          <p className="p-5 text-sm text-muted">Loading applications...</p>
+          <p className="p-5 text-body text-muted">Loading applications...</p>
         )}
       </Card>
     </div>

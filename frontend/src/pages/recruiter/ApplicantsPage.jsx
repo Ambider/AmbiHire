@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { CalendarPlus, ExternalLink, UserRound, Users, X } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
+import Textarea from '../../components/ui/Textarea.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import FilterPills from '../../components/ui/FilterPills.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useNotifications } from '../../context/NotificationContext.jsx';
 import { getRecruiterJob } from '../../services/jobs.js';
@@ -43,6 +47,18 @@ function getApplicantSkills(applicant) {
     .split(/[,\n]/)
     .map((skill) => skill.trim())
     .filter(Boolean);
+}
+
+function getInitials(name = '') {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || '?'
+  );
 }
 
 export default function RecruiterApplicantsPage() {
@@ -94,6 +110,14 @@ export default function RecruiterApplicantsPage() {
         : applicants.filter((applicant) => applicant.status === status),
     [applicants, status],
   );
+
+  const counts = useMemo(() => {
+    const next = { ALL: applicants.length };
+    applicants.forEach((applicant) => {
+      next[applicant.status] = (next[applicant.status] || 0) + 1;
+    });
+    return next;
+  }, [applicants]);
 
   async function handleStatusChange(applicant, nextStatus) {
     const applicationId = String(applicant.applicationId || applicant.id);
@@ -170,77 +194,74 @@ export default function RecruiterApplicantsPage() {
   }
 
   if (loading) {
-    return <Card className="p-5 text-sm text-muted">Loading applicants...</Card>;
+    return <Card className="p-5 text-body text-muted">Loading applicants...</Card>;
   }
 
   if (!job) {
     return (
-      <Card className="p-5 text-sm text-red-700" role="alert">
+      <Card className="p-5 text-body text-status-danger-text" role="alert">
         {error || 'Job not found.'}
       </Card>
     );
   }
 
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">{job.title}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {applicants.length} {applicants.length === 1 ? 'applicant' : 'applicants'}
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        description={`${applicants.length} ${applicants.length === 1 ? 'applicant' : 'applicants'} in this pipeline — update stages and schedule interviews.`}
+        eyebrow="Recruiter workspace · Pipeline"
+        title={job.title}
+      />
 
       {error && !selectedApplicant && (
-        <Card className="mb-4 p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-body text-status-danger-text" role="alert">
           {error}
         </Card>
       )}
       {success && (
-        <p className="mb-4 text-sm text-primary" role="status">
+        <p
+          className="rounded-lg border border-status-success-bg bg-status-success-bg px-3.5 py-2.5 text-[13px] font-medium text-status-success-text"
+          role="status"
+        >
           {success}
         </p>
       )}
 
-      <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by status">
-        {statuses.map(([value, label]) => (
-          <button
-            aria-pressed={status === value}
-            className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              status === value
-                ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-muted hover:border-primary hover:text-primary'
-            }`}
-            key={value}
-            onClick={() => setStatus(value)}
-            type="button"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        counts={counts}
+        label="Filter by status"
+        onChange={setStatus}
+        options={statuses}
+        value={status}
+      />
 
       {filteredApplicants.length === 0 ? (
-        <Card className="p-6 text-sm text-muted">
-          {applicants.length
-            ? 'No applicants match this status.'
-            : 'No candidates have applied to this job yet.'}
+        <Card>
+          <EmptyState
+            description={
+              applicants.length
+                ? 'No applicants match this status.'
+                : 'No candidates have applied to this job yet.'
+            }
+            icon={Users}
+            title={applicants.length ? 'Nothing in this stage' : 'No applicants yet'}
+          />
         </Card>
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="bg-white text-xs uppercase text-muted">
+            <table className="tbl min-w-[560px]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 font-medium">Candidate Name</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Skills</th>
-                  <th className="px-4 py-3 font-medium">Applied Date</th>
-                  <th className="px-4 py-3 font-medium">Resume</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Interview</th>
+                  <th>Candidate</th>
+                  <th className="hidden lg:table-cell">Skills</th>
+                  <th className="hidden sm:table-cell">Applied</th>
+                  <th className="hidden lg:table-cell">Resume</th>
+                  <th>Status</th>
+                  <th className="text-right">Interview</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {filteredApplicants.map((applicant) => {
                   const resumeUrl =
                     applicant.resumeUrl ||
@@ -249,48 +270,68 @@ export default function RecruiterApplicantsPage() {
                   const applicationId = String(
                     applicant.applicationId || applicant.id,
                   );
+                  const name =
+                    applicant.candidateName ||
+                    applicant.candidate?.fullName ||
+                    'Candidate';
+                  const email = applicant.email || applicant.candidate?.email;
                   return (
                     <tr key={applicationId}>
-                      <td className="px-4 py-4 font-medium text-ink">
-                        {applicant.candidateName ||
-                          applicant.candidate?.fullName ||
-                          'Candidate'}
-                      </td>
-                      <td className="px-4 py-4 text-muted">
-                        {applicant.email || applicant.candidate?.email || '—'}
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex max-w-56 flex-wrap gap-1.5">
-                          {getApplicantSkills(applicant).map((skill) => (
-                            <Badge key={skill}>{skill}</Badge>
-                          ))}
+                      <td>
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[10.5px] font-semibold text-brand">
+                            {getInitials(name)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-ink">{name}</p>
+                            {email && (
+                              <p className="mt-0.5 truncate text-[11.5px] text-faint">{email}</p>
+                            )}
+                          </div>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-muted">
+                      <td className="hidden lg:table-cell">
+                        <div className="flex max-w-56 flex-wrap gap-1">
+                          {getApplicantSkills(applicant).length ? (
+                            getApplicantSkills(applicant).map((skill) => (
+                              <span
+                                className="rounded-md border border-border bg-surface-secondary/60 px-1.5 py-0.5 text-[10.5px] font-medium text-muted"
+                                key={skill}
+                              >
+                                {skill}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-[12px] text-faint">—</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="hidden whitespace-nowrap text-muted sm:table-cell">
                         {formatDate(
                           applicant.appliedAt ||
                             applicant.applied_at ||
                             applicant.createdAt,
                         )}
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="hidden lg:table-cell">
                         {resumeUrl ? (
                           <a
-                            className="whitespace-nowrap font-medium text-primary hover:text-primary-hover"
+                            className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-brand hover:text-brand-hover"
                             href={resumeUrl}
                             rel="noreferrer"
                             target="_blank"
                           >
-                            View Resume
+                            View resume
+                            <ExternalLink aria-hidden="true" size={12} />
                           </a>
                         ) : (
-                          <span className="text-muted">Not provided</span>
+                          <span className="text-[12px] text-faint">Not provided</span>
                         )}
                       </td>
-                      <td className="px-4 py-4">
+                      <td>
                         <select
-                          aria-label={`Status for ${applicant.candidateName || 'candidate'}`}
-                          className="rounded-lg border border-border bg-white px-2 py-1.5 text-xs text-ink outline-none focus:border-primary"
+                          aria-label={`Status for ${name}`}
+                          className="field h-8 w-[136px] px-2 text-[12px]"
                           disabled={updatingId === applicationId}
                           onChange={(event) =>
                             handleStatusChange(applicant, event.target.value)
@@ -304,13 +345,14 @@ export default function RecruiterApplicantsPage() {
                           ))}
                         </select>
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="text-right">
                         <button
-                          className="whitespace-nowrap rounded-lg border border-primary px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary-tint"
+                          className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border px-2.5 text-[12px] font-medium text-ink transition-colors hover:border-brand/40 hover:bg-brand-tint hover:text-brand"
                           onClick={() => openSchedule(applicant)}
                           type="button"
                         >
-                          Schedule Interview
+                          <CalendarPlus aria-hidden="true" size={13} />
+                          Schedule
                         </button>
                       </td>
                     </tr>
@@ -324,41 +366,46 @@ export default function RecruiterApplicantsPage() {
 
       {selectedApplicant && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[1px]"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               setSelectedApplicant(null);
             }
           }}
         >
-          <Card
+          <section
             aria-labelledby="schedule-interview-title"
             aria-modal="true"
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface shadow-pop"
             role="dialog"
           >
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold" id="schedule-interview-title">
-                  Schedule Interview
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  {selectedApplicant.candidateName} · {job.title}
-                </p>
+            <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand">
+                  <UserRound aria-hidden="true" size={17} />
+                </span>
+                <div>
+                  <h2 className="font-display text-[16px] font-semibold text-ink" id="schedule-interview-title">
+                    Schedule interview
+                  </h2>
+                  <p className="mt-0.5 text-small text-muted">
+                    {selectedApplicant.candidateName} · {job.title}
+                  </p>
+                </div>
               </div>
               <button
                 aria-label="Close dialog"
-                className="rounded-md p-1 text-muted hover:bg-gray-100 hover:text-ink"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-surface-secondary hover:text-ink"
                 onClick={() => setSelectedApplicant(null)}
                 type="button"
               >
-                <X size={20} aria-hidden="true" />
+                <X aria-hidden="true" size={17} />
               </button>
             </div>
-            <form className="space-y-4" onSubmit={handleSchedule}>
+            <form className="space-y-4 p-5" onSubmit={handleSchedule}>
               <Input
                 id="interview-scheduled-at"
-                label="Date & Time"
+                label="Date & time"
                 name="scheduledAt"
                 onChange={(event) =>
                   setScheduleForm((current) => ({
@@ -372,7 +419,7 @@ export default function RecruiterApplicantsPage() {
               />
               <Input
                 id="interview-meeting-link"
-                label="Meeting Link"
+                label="Meeting link"
                 name="meetingLink"
                 onChange={(event) =>
                   setScheduleForm((current) => ({
@@ -384,29 +431,24 @@ export default function RecruiterApplicantsPage() {
                 type="url"
                 value={scheduleForm.meetingLink}
               />
-              <label
-                className="block text-sm font-medium text-ink"
-                htmlFor="interview-notes"
-              >
-                Notes
-                <textarea
-                  className="mt-1.5 min-h-24 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
-                  id="interview-notes"
-                  onChange={(event) =>
-                    setScheduleForm((current) => ({
-                      ...current,
-                      notes: event.target.value,
-                    }))
-                  }
-                  value={scheduleForm.notes}
-                />
-              </label>
+              <Textarea
+                className="min-h-24"
+                id="interview-notes"
+                label="Notes"
+                onChange={(event) =>
+                  setScheduleForm((current) => ({
+                    ...current,
+                    notes: event.target.value,
+                  }))
+                }
+                value={scheduleForm.notes}
+              />
               {error && (
-                <p className="text-sm text-red-700" role="alert">
+                <p className="rounded-lg bg-status-danger-bg px-3 py-2 text-[12.5px] font-medium text-status-danger-text" role="alert">
                   {error}
                 </p>
               )}
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-2 border-t border-border pt-4">
                 <Button
                   onClick={() => setSelectedApplicant(null)}
                   type="button"
@@ -415,11 +457,11 @@ export default function RecruiterApplicantsPage() {
                   Cancel
                 </Button>
                 <Button disabled={scheduling} type="submit">
-                  {scheduling ? 'Scheduling...' : 'Schedule'}
+                  {scheduling ? 'Scheduling...' : 'Schedule interview'}
                 </Button>
               </div>
             </form>
-          </Card>
+          </section>
         </div>
       )}
     </div>

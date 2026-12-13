@@ -19,7 +19,7 @@ export default function LandingPage() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
   return (
-    <div className="font-sans text-ambi-ink">
+    <div className="overflow-x-clip font-sans text-ambi-ink">
       <Navbar />
       <main>
         <HeroSection />

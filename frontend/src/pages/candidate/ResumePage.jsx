@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle, Download, FileText, Trash2, Upload } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  FileText,
+  Lightbulb,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import CardHeader from '../../components/ui/CardHeader.jsx';
+import PageHeader from '../../components/ui/PageHeader.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
   downloadCandidateResume,
@@ -128,29 +138,36 @@ export default function CandidateResumePage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">Resume</h1>
-        <p className="mt-1 text-sm text-muted">
-          Upload a PDF or DOCX file up to 5 MB.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        description="Keep one current resume on file. Recruiters see the latest version with every application."
+        eyebrow="Candidate workspace"
+        title="Resume"
+      />
 
       {error && (
-        <p className="mb-4 text-sm text-red-700" role="alert">
+        <p
+          className="flex items-start gap-2 rounded-lg border border-status-danger-bg bg-status-danger-bg/70 px-3.5 py-2.5 text-[13px] font-medium text-status-danger-text"
+          role="alert"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
           {error}
         </p>
       )}
       {success && (
-        <p className="mb-4 text-sm text-primary" role="status">
+        <p
+          className="flex items-start gap-2 rounded-lg border border-status-success-bg bg-status-success-bg px-3.5 py-2.5 text-[13px] font-medium text-status-success-text"
+          role="status"
+        >
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={15} />
           {success}
         </p>
       )}
 
-      <div className="grid items-stretch gap-5 md:grid-cols-2">
-        <Card className="!border-[#E2E8F0] flex h-full flex-col p-5 sm:p-6">
-          <h2 className="font-semibold">Upload Resume</h2>
-          <form className="mt-4 flex flex-1 flex-col" onSubmit={handleUpload}>
+      <div className="grid items-stretch gap-5 lg:grid-cols-2">
+        <Card className="flex h-full flex-col">
+          <CardHeader icon={Upload} title="Upload resume" />
+          <form className="flex flex-1 flex-col p-5" onSubmit={handleUpload}>
             <input
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="sr-only"
@@ -160,10 +177,10 @@ export default function CandidateResumePage() {
               type="file"
             />
             <label
-              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors ${
+              className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-7 text-center transition-colors ${
                 dragging
-                  ? 'border-primary bg-[#EBF3F9]/30'
-                  : 'border-[#CBD5E1] bg-white hover:border-primary hover:bg-[#EBF3F9]/30'
+                  ? 'border-brand bg-brand-tint/60'
+                  : 'border-border bg-surface-secondary/40 hover:border-brand/50 hover:bg-brand-tint/40'
               }`}
               htmlFor="resume-file"
               onDragLeave={() => setDragging(false)}
@@ -173,98 +190,114 @@ export default function CandidateResumePage() {
               }}
               onDrop={handleDrop}
             >
-              <Upload className="mb-3 text-primary" size={24} aria-hidden="true" />
-              <span className="text-sm font-medium">
-                Drag a file here, or <span className="text-primary">browse</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand shadow-card">
+                <Upload aria-hidden="true" size={22} />
               </span>
-              <span className="mt-1 text-xs text-muted">PDF or DOCX, max 5 MB</span>
+              <span className="mt-3.5 text-[13.5px] font-semibold text-ink">
+                Drag a file here, or <span className="text-brand underline underline-offset-2">browse</span>
+              </span>
+              <span className="mt-1 text-small text-faint">PDF or DOCX, maximum 5 MB</span>
             </label>
+
             {file && (
-              <div className="mt-3 flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3">
-                <FileText className="shrink-0 text-primary" size={18} aria-hidden="true" />
+              <div className="mt-3 flex items-center gap-3 rounded-lg border border-border bg-surface-secondary/50 p-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-brand">
+                  <FileText aria-hidden="true" size={17} />
+                </span>
                 <div className="min-w-0">
-                  <p className="break-all text-sm font-medium text-ink">{file.name}</p>
-                  <p className="mt-0.5 text-xs text-muted">{formatFileSize(file.size)}</p>
+                  <p className="break-all text-[13px] font-medium text-ink">{file.name}</p>
+                  <p className="mt-0.5 text-[11px] text-faint">{formatFileSize(file.size)}</p>
                 </div>
               </div>
             )}
+
             <Button
-              className="mt-4 w-full disabled:bg-[#E5E7EB] disabled:text-muted disabled:opacity-100"
+              className="mt-auto w-full"
               disabled={!file || uploading || removing}
+              size="lg"
               type="submit"
             >
-              {uploading ? 'Uploading...' : 'Upload Resume'}
+              {uploading ? 'Uploading...' : 'Upload resume'}
             </Button>
           </form>
         </Card>
 
-        <Card className="!border-[#E2E8F0] flex h-full flex-col p-5 sm:p-6">
-          <h2 className="font-semibold">Current Resume</h2>
-          {loading ? (
-            <p className="flex flex-1 items-center justify-center text-sm text-muted">
-              Loading resume...
-            </p>
-          ) : resume ? (
-            <div className="mt-4 flex flex-1 flex-col justify-center">
-              <div className="flex items-start gap-3 rounded-lg border border-[#E2E8F0] p-4">
-                <span className="rounded-lg bg-[#EBF3F9] p-2 text-primary">
-                  <FileText aria-hidden="true" size={20} />
-                </span>
-                <div className="min-w-0">
-                  <p className="break-all text-sm font-medium text-ink">{resume.fileName}</p>
-                  <p className="mt-1 text-xs text-muted">Uploaded {formatDate(resume.uploadedAt)}</p>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Button
-                  className="inline-flex items-center gap-2"
-                  disabled={downloading || removing}
-                  onClick={handleDownload}
-                  type="button"
-                >
-                  <Download size={16} aria-hidden="true" />
-                  {downloading ? 'Preparing...' : 'Download'}
-                </Button>
-                <Button
-                  className="inline-flex items-center gap-2"
-                  disabled={removing || downloading}
-                  onClick={handleRemove}
-                  type="button"
-                  variant="secondary"
-                >
-                  <Trash2 aria-hidden="true" size={16} />
-                  {removing ? 'Removing...' : 'Remove'}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EBF3F9] text-primary">
-                <FileText aria-hidden="true" size={24} />
-              </span>
-              <p className="mt-4 font-semibold text-ink">No resume uploaded</p>
-              <p className="mt-1 text-sm text-muted">
-                Upload your resume to keep it ready for applications.
+        <Card className="flex h-full flex-col">
+          <CardHeader icon={FileText} title="Current resume" />
+          <div className="flex flex-1 flex-col p-5">
+            {loading ? (
+              <p className="flex flex-1 items-center justify-center text-body text-muted">
+                Loading resume...
               </p>
-            </div>
-          )}
+            ) : resume ? (
+              <>
+                <div className="flex items-start gap-3 rounded-xl border border-border p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand">
+                    <FileText aria-hidden="true" size={20} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="break-all text-[13.5px] font-semibold text-ink">{resume.fileName}</p>
+                    <p className="mt-1 text-[11.5px] text-faint">
+                      Uploaded {formatDate(resume.uploadedAt)}
+                    </p>
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-status-success-bg px-2 py-0.5 text-[10.5px] font-semibold text-status-success-text">
+                      <CheckCircle2 aria-hidden="true" size={11} />
+                      Active on your profile
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <Button
+                    className="flex-1 sm:flex-none"
+                    disabled={downloading || removing}
+                    onClick={handleDownload}
+                    type="button"
+                  >
+                    <Download aria-hidden="true" size={16} />
+                    {downloading ? 'Preparing...' : 'Download'}
+                  </Button>
+                  <Button
+                    disabled={removing || downloading}
+                    onClick={handleRemove}
+                    type="button"
+                    variant="secondary"
+                  >
+                    <Trash2 aria-hidden="true" size={16} />
+                    {removing ? 'Removing...' : 'Remove'}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-secondary text-faint">
+                  <FileText aria-hidden="true" size={22} />
+                </span>
+                <p className="mt-3.5 font-display text-[14px] font-semibold text-ink">
+                  No resume uploaded
+                </p>
+                <p className="mt-1 max-w-xs text-body text-muted">
+                  Upload a resume to keep it ready for one-click applications.
+                </p>
+              </div>
+            )}
+          </div>
         </Card>
       </div>
 
-      <Card className="!border-[#E2E8F0] mt-5 p-5 sm:p-6">
-        <h2 className="font-semibold">Quick Resume Tips</h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Card>
+        <CardHeader icon={Lightbulb} title="Resume tips" />
+        <ul className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             'Keep it concise (1–2 pages max)',
             'Use a clean, ATS-friendly single-column format',
             'Highlight measurable results and key skills',
             'Upload in PDF format for best formatting',
           ].map((tip) => (
-            <li className="flex items-start gap-2 text-sm text-muted" key={tip}>
-              <CheckCircle
+            <li className="flex items-start gap-2.5 rounded-lg bg-surface-secondary/50 p-3 text-[12.5px] leading-5 text-muted" key={tip}>
+              <CheckCircle2
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-primary"
-                size={17}
+                className="mt-0.5 shrink-0 text-accent"
+                size={15}
               />
               {tip}
             </li>

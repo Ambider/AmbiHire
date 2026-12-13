@@ -8,10 +8,11 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
+  ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
-import Input from '../../components/ui/Input.jsx';
+import Logo from '../../components/common/Logo.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 const dashboardPaths = {
@@ -36,12 +37,31 @@ const PANEL_COPY = {
   },
 };
 
-function IconInput({ icon: Icon, trailing, ...props }) {
+function FieldLabel({ children, htmlFor }) {
   return (
-    <div className="relative">
-      <Input {...props} className={`pl-10 ${trailing ? 'pr-10' : ''}`} />
-      <Icon aria-hidden="true" className="pointer-events-none absolute left-3 top-9 text-muted" size={18} />
-      {trailing}
+    <label className="mb-1.5 block text-[12px] font-semibold text-muted" htmlFor={htmlFor}>
+      {children}
+    </label>
+  );
+}
+
+function IconInput({ icon: Icon, trailing, id, label, ...props }) {
+  return (
+    <div>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <div className="relative">
+        <Icon
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
+          size={17}
+        />
+        <input
+          className={`field pl-10 ${trailing ? 'pr-11' : ''}`}
+          id={id}
+          {...props}
+        />
+        {trailing}
+      </div>
     </div>
   );
 }
@@ -49,11 +69,13 @@ function IconInput({ icon: Icon, trailing, ...props }) {
 function SocialButton({ label, mark, color, onClick }) {
   return (
     <button
-      className="flex w-full items-center justify-center gap-3 rounded-full border border-ambi-line bg-white px-4 py-2.5 text-sm font-semibold text-ambi-ink transition-colors hover:border-ambi-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ambi-primary"
+      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-border bg-white px-4 text-[13px] font-semibold text-ink transition-colors hover:border-faint hover:bg-surface-secondary"
       onClick={onClick}
       type="button"
     >
-      <span aria-hidden="true" className="text-base font-bold" style={{ color }}>{mark}</span>
+      <span aria-hidden="true" className="text-[15px] font-bold leading-none" style={{ color }}>
+        {mark}
+      </span>
       {label}
     </button>
   );
@@ -114,77 +136,139 @@ export default function AuthPage({ mode = 'login' }) {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center py-4">
-      <section className="flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-ambi-line bg-white md:flex-row">
-        <aside className="hidden flex-col justify-between bg-ambi-primary p-8 text-white md:flex md:w-2/5 lg:p-10">
-          <div>
-            <p className="font-display text-xl font-bold">AmbiHire</p>
-            <h2 className="mt-10 font-display text-3xl font-bold leading-tight">{copy.title}</h2>
+    <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center py-2">
+      <section className="grid w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-white shadow-card lg:max-w-5xl lg:grid-cols-[0.92fr_1fr]">
+        <aside className="relative hidden flex-col overflow-hidden bg-[#0B1B2B] p-8 text-white lg:flex lg:p-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/25 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-accent/15 blur-2xl"
+          />
+          <div className="relative">
+            <Logo light subtitle="Recruitment suite" />
+            <h2 className="mt-12 font-display text-[28px] font-bold leading-tight tracking-tight">
+              {copy.title}
+            </h2>
+            <p className="mt-3 max-w-xs text-body leading-6 text-white/60">
+              One platform for candidates, recruiters and administrators — with the same data in every role.
+            </p>
           </div>
-          <ul className="space-y-5 text-sm text-white/90">
+          <ul className="relative mt-12 space-y-4 text-[13px] text-white/85">
             {copy.points.map((item) => (
               <li className="flex items-center gap-3" key={item}>
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/40">
-                  <Check aria-hidden="true" size={14} />
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                  <Check aria-hidden="true" size={13} />
                 </span>
                 {item}
               </li>
             ))}
           </ul>
+          <p className="relative mt-auto flex items-center gap-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.14em] text-white/40">
+            <ShieldCheck aria-hidden="true" size={14} />
+            Role-based access
+          </p>
         </aside>
 
-        <div className="w-full p-6 sm:p-8 md:w-3/5 lg:p-10">
-          <Link to="/" className="inline-flex items-center gap-1 text-sm font-medium text-ambi-muted hover:text-ambi-primary">
-            <ArrowLeft aria-hidden="true" size={16} /> Back to home
+        <div className="w-full p-6 sm:p-8 lg:p-10">
+          <Link
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors hover:text-brand"
+            to="/"
+          >
+            <ArrowLeft aria-hidden="true" size={15} /> Back to home
           </Link>
-          <div className="mt-5">
-            <h1 className="font-display text-2xl font-bold text-ambi-ink">
+          <div className="mt-6">
+            <h1 className="font-display text-[24px] font-bold tracking-tight text-ink">
               {isRegister ? 'Create your account' : 'Welcome back'}
             </h1>
-            <p className="mt-2 text-sm text-ambi-muted">
-              {isRegister ? 'Join AmbiHire to find your next opportunity or your next hire.' : 'Sign in to continue to AmbiHire.'}
+            <p className="mt-1.5 text-body text-muted">
+              {isRegister
+                ? 'Join AmbiHire to find your next opportunity or your next hire.'
+                : 'Sign in to continue to AmbiHire.'}
             </p>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
             <SocialButton label="Google" mark="G" color="#4285F4" onClick={() => handleSocialLogin('Google')} />
             <SocialButton label="LinkedIn" mark="in" color="#0A66C2" onClick={() => handleSocialLogin('LinkedIn')} />
           </div>
 
-          {notice && <p className="mt-3 text-sm text-ambi-muted" role="status">{notice}</p>}
+          {notice && <p className="mt-3 rounded-lg bg-surface-secondary px-3 py-2 text-[12px] text-muted" role="status">{notice}</p>}
 
-          <div className="my-5 flex items-center gap-3 text-xs text-ambi-faint">
-            <span className="h-px flex-1 bg-ambi-line" />
+          <div className="my-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
+            <span className="h-px flex-1 bg-border" />
             <span>or continue with email</span>
-            <span className="h-px flex-1 bg-ambi-line" />
+            <span className="h-px flex-1 bg-border" />
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             {isRegister && (
               <fieldset>
-                <legend className="text-sm font-medium text-ambi-ink">I am a</legend>
-                <div className="mt-2 grid grid-cols-2 gap-3">
-                  {ROLE_OPTIONS.map(([value, label, hint, Icon]) => (
-                    <label
-                      className={`flex cursor-pointer flex-col gap-1 rounded-lg border p-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ambi-primary ${
-                        form.role === value ? 'border-ambi-primary bg-ambi-primary/5' : 'border-ambi-line hover:border-ambi-faint'
-                      }`}
-                      key={value}
-                    >
-                      <input checked={form.role === value} className="sr-only" name="role" onChange={updateField} type="radio" value={value} />
-                      <Icon aria-hidden="true" size={20} className={form.role === value ? 'text-ambi-primary' : 'text-ambi-muted'} />
-                      <span className="text-sm font-semibold text-ambi-ink">{label}</span>
-                      <span className="text-xs text-ambi-muted">{hint}</span>
-                    </label>
-                  ))}
+                <legend className="mb-1.5 block text-[12px] font-semibold text-muted">I am a</legend>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {ROLE_OPTIONS.map(([value, label, hint, Icon]) => {
+                    const selected = form.role === value;
+                    return (
+                      <label
+                        className={`flex cursor-pointer flex-col gap-1.5 rounded-lg border p-3 transition-colors ${
+                          selected
+                            ? 'border-brand bg-brand-tint/70 ring-1 ring-brand/30'
+                            : 'border-border hover:border-faint'
+                        }`}
+                        key={value}
+                      >
+                        <input
+                          checked={selected}
+                          className="sr-only"
+                          name="role"
+                          onChange={updateField}
+                          type="radio"
+                          value={value}
+                        />
+                        <span className="flex items-center justify-between">
+                          <Icon
+                            aria-hidden="true"
+                            className={selected ? 'text-brand' : 'text-faint'}
+                            size={18}
+                          />
+                          {selected && <Check aria-hidden="true" className="text-brand" size={15} />}
+                        </span>
+                        <span className="text-[13px] font-semibold text-ink">{label}</span>
+                        <span className="text-[11px] leading-4 text-muted">{hint}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>
             )}
 
             {isRegister && (
-              <IconInput autoComplete="name" icon={UserRound} id="full-name" label="Full Name" name="fullName" onChange={updateField} placeholder="Your full name" required value={form.fullName} />
+              <IconInput
+                autoComplete="name"
+                icon={UserRound}
+                id="full-name"
+                label="Full name"
+                name="fullName"
+                onChange={updateField}
+                placeholder="Your full name"
+                required
+                value={form.fullName}
+              />
             )}
-            <IconInput autoComplete="email" icon={Mail} id="email" label="Email" name="email" onChange={updateField} placeholder="you@example.com" required type="email" value={form.email} />
+            <IconInput
+              autoComplete="email"
+              icon={Mail}
+              id="email"
+              label="Email"
+              name="email"
+              onChange={updateField}
+              placeholder="you@example.com"
+              required
+              type="email"
+              value={form.email}
+            />
             <IconInput
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               icon={LockKeyhole}
@@ -197,33 +281,37 @@ export default function AuthPage({ mode = 'login' }) {
               trailing={
                 <button
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-9 rounded p-1 text-muted hover:text-primary"
+                  className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-faint transition-colors hover:bg-surface-secondary hover:text-ink"
                   onClick={() => setShowPassword((visible) => !visible)}
                   type="button"
                 >
-                  {showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}
+                  {showPassword ? <EyeOff aria-hidden="true" size={17} /> : <Eye aria-hidden="true" size={17} />}
                 </button>
               }
               type={showPassword ? 'text' : 'password'}
               value={form.password}
             />
 
-            {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+            {error && (
+              <p className="rounded-lg bg-status-danger-bg px-3 py-2 text-[12px] font-medium text-status-danger-text" role="alert">
+                {error}
+              </p>
+            )}
 
-            <Button className="w-full" disabled={submitting} type="submit">
-              {submitting ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+            <Button className="w-full" disabled={submitting} size="lg" type="submit">
+              {submitting ? 'Please wait...' : isRegister ? 'Create account' : 'Sign in'}
             </Button>
           </form>
 
           {!isRegister && !import.meta.env.VITE_API_URL && (
-            <p className="mt-4 rounded-lg bg-ambi-canvas p-3 text-xs text-ambi-muted">
-              Demo logins (password: <span className="font-semibold">password</span>): candidate@ambihire.local, recruiter@ambihire.local, admin@ambihire.local
+            <p className="mt-4 rounded-lg border border-border bg-surface-secondary/60 p-3 text-[11px] leading-5 text-muted">
+              Demo logins (password: <span className="font-semibold text-ink">password</span>): candidate@ambihire.local, recruiter@ambihire.local, admin@ambihire.local
             </p>
           )}
 
-          <p className="mt-6 text-center text-sm text-ambi-muted">
+          <p className="mt-6 text-center text-body text-muted">
             {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-            <Link className="font-semibold text-ambi-primary hover:text-ambi-primary-hover" to={isRegister ? '/login' : '/register'}>
+            <Link className="font-semibold text-brand hover:text-brand-hover" to={isRegister ? '/login' : '/register'}>
               {isRegister ? 'Sign in' : 'Register'}
             </Link>
           </p>

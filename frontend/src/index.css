@@ -3,9 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Keep anchored sections clear of the sticky navbar */
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
   body {
     @apply m-0 min-h-screen bg-canvas text-ink antialiased;
     font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, sans-serif;
   }
 
   button,
@@ -14,10 +37,60 @@
   select {
     font: inherit;
   }
+
+  ::selection {
+    background: #cfe4f3;
+    color: #0f172a;
+  }
+
+  :focus-visible {
+    outline: 2px solid #005a9c;
+    outline-offset: 2px;
+  }
 }
 
 @keyframes heroIn {
   from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes auraDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(14px, -20px, 0) scale(1.08); }
+}
+
+@keyframes ringDraw {
+  from { stroke-dashoffset: var(--ring-dash); }
+  to { stroke-dashoffset: var(--ring-offset); }
+}
+
+@keyframes arrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes lineDraw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes stepIn {
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -34,5 +107,181 @@
     direction: ltr;
     font-feature-settings: 'liga';
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Shared data-table treatment: quiet header, airy rows, hairline dividers */
+  .tbl {
+    @apply w-full border-collapse text-left text-body text-ink;
+  }
+
+  .tbl thead th {
+    @apply whitespace-nowrap border-b border-border bg-surface-secondary/70 px-3 py-3 sm:px-5 text-[11px] font-semibold uppercase tracking-[0.07em] text-muted;
+  }
+
+  .tbl tbody tr {
+    @apply border-b border-border/70 transition-colors last:border-0 hover:bg-surface-secondary/40;
+  }
+
+  .tbl tbody td {
+    @apply px-3 py-3.5 align-middle sm:px-5;
+  }
+
+  /* Form control baseline */
+  .field {
+    @apply h-10 w-full rounded-lg border border-border bg-white px-3 text-body text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-surface-secondary;
+  }
+
+  .textarea-field {
+    @apply w-full rounded-lg border border-border bg-white px-3 py-2 text-body text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/10;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-faint;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal.reveal-left {
+    transform: translateX(-26px);
+  }
+
+  .reveal.reveal-right {
+    transform: translateX(26px);
+  }
+
+  .reveal.reveal-zoom {
+    transform: scale(0.96);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Hero entrance: runs once on load, no observer needed */
+  .hero-rise {
+    animation: heroRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .float-slow {
+    animation: floatSlow 7s ease-in-out infinite;
+  }
+
+  .aura {
+    animation: auraDrift 16s ease-in-out infinite;
+  }
+
+  /* Cards lift on hover — landing feature/benefit tiles */
+  .tile {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .tile:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 90, 156, 0.3);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09);
+  }
+
+  .tile .tile-icon {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+  }
+
+  .tile:hover .tile-icon {
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  /* Match ring draws itself once its Reveal parent becomes visible */
+  .match-ring-progress {
+    transition: none;
+  }
+
+  .reveal.is-visible .match-ring-progress,
+  .hero-rise .match-ring-progress {
+    animation: ringDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+  }
+
+  .step-line {
+    transform-origin: top;
+  }
+
+  .reveal.is-visible .stagger-item {
+    animation: stepIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 140ms);
+  }
+
+  .reveal.is-visible .step-line {
+    animation: lineDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  .nudge-on-hover:hover .nudge-arrow {
+    animation: arrowNudge 1s ease-in-out infinite;
+  }
+
+  .menu-in {
+    animation: menuIn 0.22s ease-out both;
+  }
+
+  /* Hero search focus treatment */
+  .hero-search:focus-within {
+    border-color: rgba(0, 90, 156, 0.45);
+    box-shadow: 0 0 0 4px rgba(0, 90, 156, 0.08), 0 10px 24px rgba(15, 23, 42, 0.06);
+  }
+
+  .hero-search .hero-search-button {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .hero-search:focus-within .hero-search-button,
+  .hero-search:hover .hero-search-button {
+    box-shadow: 0 10px 20px rgba(0, 90, 156, 0.24);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal.reveal-left,
+    .reveal.reveal-right,
+    .reveal.reveal-zoom {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    .hero-rise,
+    .float-slow,
+    .aura,
+    .menu-in,
+    .nudge-on-hover:hover .nudge-arrow {
+      animation: none !important;
+    }
+    .reveal.is-visible .match-ring-progress,
+    .hero-rise .match-ring-progress {
+      animation: none !important;
+    }
+    .reveal.is-visible .step-line {
+      animation: none !important;
+      transform: none;
+    }
+    .reveal.is-visible .stagger-item {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+    .tile:hover {
+      transform: none;
+    }
   }
 }

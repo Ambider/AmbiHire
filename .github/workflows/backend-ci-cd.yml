@@ -35,9 +35,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: backend/pom.xml
 
       # 3. Maven verification
       - name: Run Maven verification
+        working-directory: backend
         run: |
           chmod +x mvnw
           ./mvnw --batch-mode --no-transfer-progress clean verify

@@ -37,11 +37,25 @@ jobs:
           cache-dependency-path: backend/pom.xml
 
       # 3. Maven verification
+      
+      - name: Diagnose Maven Wrapper
+        working-directory: backend
+        run: |
+          echo "Checking Maven wrapper configuration..."
+          cat .mvn/wrapper/maven-wrapper.properties
+
+          echo "Checking Maven distribution URL..."
+          curl -fIL https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
+
+          echo "Checking Maven wrapper..."
+          chmod +x mvnw
+          ./mvnw --version
+
       - name: Run Maven verification
         working-directory: backend
         run: |
-          chmod +x mvnw
           ./mvnw --batch-mode --no-transfer-progress clean verify
+
 
       # 4. Deploy to Render
       - name: Trigger Render Deployment

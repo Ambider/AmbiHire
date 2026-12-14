@@ -14,7 +14,7 @@ public class OfferController {
     private final OfferService service;
     public OfferController(OfferService service) { this.service = service; }
 
-    @PostMapping @PreAuthorize("hasRole('RECRUITER')")
+    @PostMapping @PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER')")
     public ApiResponse<OfferDtos.OfferResponse> create(@Valid @RequestBody OfferDtos.CreateOfferRequest request) {
         return ApiResponse.success("Offer created", service.create(request));
     }

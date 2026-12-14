@@ -14,6 +14,9 @@ import com.ambihire.common.ResourceNotFoundException;
 import com.ambihire.jobs.Job;
 import com.ambihire.jobs.JobRepository;
 import com.ambihire.notifications.NotificationService;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationContext;
+import com.ambihire.organization.OrganizationPermission;
 import com.ambihire.security.CurrentUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,18 +33,20 @@ public class OfferService {
     private final CandidateRepository candidates;
     private final JobRepository jobs;
     private final NotificationService notifications;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
     private final AuditService audit;
 
     public OfferService(OfferRepository offers, ApplicationRepository applications, CandidateRepository candidates,
-                        JobRepository jobs, NotificationService notifications, CurrentUser currentUser, AuditService audit) {
+                        JobRepository jobs, NotificationService notifications, OrganizationAccessService access,
+                        CurrentUser currentUser, AuditService audit) {
         this.offers = offers; this.applications = applications; this.candidates = candidates; this.jobs = jobs;
-        this.notifications = notifications; this.currentUser = currentUser; this.audit = audit;
+        this.notifications = notifications; this.access = access; this.currentUser = currentUser; this.audit = audit;
     }
 
     @Transactional
     public OfferDtos.OfferResponse create(OfferDtos.CreateOfferRequest request) {
-        UUID orgId = currentUser.requireOrganizationId();
+        UUID orgId = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_SHORTLIST).organizationId();
         ApplicationRecord application = applications.findById(request.applicationId())
                 .filter(a -> a.getOrganizationId().equals(orgId))
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
@@ -59,7 +64,6 @@ public class OfferService {
         offer.setCurrency(request.currency() == null ? "INR" : request.currency().toUpperCase());
         offer.setStartDate(request.startDate());
         offer.setExpiresAt(request.expiresAt());
-        offer.setLetterStorageKey(request.letterStorageKey());
         offer.setNotes(request.notes());
         offer.setStatus(OfferStatus.DRAFT);
         offer = offers.save(offer);
@@ -75,8 +79,10 @@ public class OfferService {
                     .orElseThrow(() -> new ResourceNotFoundException("Candidate not found"));
             return offers.findByCandidateId(candidateId, pageable).map(this::toResponse);
         }
-        return (currentUser.hasRole("SUPER_ADMIN") ? offers.findAll(pageable)
-                : offers.findByOrganizationId(currentUser.requireOrganizationId(), pageable)).map(this::toResponse);
+        return (currentUser.isPlatformAdmin() ? offers.findAll(pageable)
+                : offers.findByOrganizationId(
+                        access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ).organizationId(),
+                        pageable)).map(this::toResponse);
     }
 
     @Transactional
@@ -97,8 +103,11 @@ public class OfferService {
                 return toResponse(expired);
             }
         } else {
-            if ((!currentUser.hasRole("RECRUITER") && !currentUser.hasRole("SUPER_ADMIN")) ||
-                    (!currentUser.hasRole("SUPER_ADMIN") && !offer.getOrganizationId().equals(currentUser.requireOrganizationId()))) {
+            if (!currentUser.isRecruitmentStaff()) {
+                throw new ResourceNotFoundException("Offer not found");
+            }
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_SHORTLIST);
+            if (!offer.getOrganizationId().equals(organization.organizationId())) {
                 throw new ResourceNotFoundException("Offer not found");
             }
             if (request.status() != OfferStatus.SENT && request.status() != OfferStatus.WITHDRAWN) {
@@ -119,7 +128,7 @@ public class OfferService {
 
     private OfferDtos.OfferResponse toResponse(Offer o) {
         return new OfferDtos.OfferResponse(o.getId(), o.getApplicationId(), o.getJobTitle(), o.getSalary(),
-                o.getCurrency(), o.getStartDate(), o.getExpiresAt(), o.getStatus(), o.getLetterStorageKey(),
+                o.getCurrency(), o.getStartDate(), o.getExpiresAt(), o.getStatus(),
                 o.getNotes(), o.getRespondedAt(), o.getCreatedAt());
     }
 }

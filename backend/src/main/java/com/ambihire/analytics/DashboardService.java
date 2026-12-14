@@ -6,6 +6,8 @@ import com.ambihire.common.JobStatus;
 import com.ambihire.interviews.InterviewRepository;
 import com.ambihire.jobs.JobRepository;
 import com.ambihire.notifications.NotificationRepository;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationPermission;
 import com.ambihire.security.CurrentUser;
 import org.springframework.stereotype.Service;
 
@@ -17,17 +19,20 @@ public class DashboardService {
     private final JobRepository jobs;
     private final InterviewRepository interviews;
     private final NotificationRepository notifications;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
 
     public DashboardService(ApplicationRepository applications, JobRepository jobs, InterviewRepository interviews,
-                            NotificationRepository notifications, CurrentUser currentUser) {
+                            NotificationRepository notifications, OrganizationAccessService access,
+                            CurrentUser currentUser) {
         this.applications = applications; this.jobs = jobs; this.interviews = interviews;
-        this.notifications = notifications; this.currentUser = currentUser;
+        this.notifications = notifications; this.access = access; this.currentUser = currentUser;
     }
 
     public DashboardResponse stats() {
-        boolean platformAdmin = currentUser.hasRole("SUPER_ADMIN");
-        UUID org = platformAdmin ? null : currentUser.requireOrganizationId();
+        boolean platformAdmin = currentUser.isPlatformAdmin();
+        UUID org = platformAdmin ? null
+                : access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ).organizationId();
         long openJobs = platformAdmin ? jobs.countByStatusAndDeletedFalse(JobStatus.OPEN)
                 : jobs.countByOrganizationIdAndStatusAndDeletedFalse(org, JobStatus.OPEN);
         long draftJobs = platformAdmin ? jobs.countByStatusAndDeletedFalse(JobStatus.DRAFT)

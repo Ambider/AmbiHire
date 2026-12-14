@@ -6,6 +6,9 @@ import com.ambihire.candidates.CandidateProfile;
 import com.ambihire.candidates.CandidateRepository;
 import com.ambihire.common.BadRequestException;
 import com.ambihire.common.ResourceNotFoundException;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationContext;
+import com.ambihire.organization.OrganizationPermission;
 import com.ambihire.security.CurrentUser;
 import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,17 +26,20 @@ public class ResumeService {
     private final CandidateRepository candidates;
     private final ApplicationRepository applications;
     private final StorageService storage;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
     private final AuditService audit;
     private final Tika tika = new Tika();
     @Value("${ambihire.storage.max-file-size-mb:10}") private long maxFileSizeMb;
 
     public ResumeService(ResumeRepository resumes, CandidateRepository candidates, ApplicationRepository applications,
-                         StorageService storage, CurrentUser currentUser, AuditService audit) {
+                         StorageService storage, OrganizationAccessService access, CurrentUser currentUser,
+                         AuditService audit) {
         this.resumes = resumes;
         this.candidates = candidates;
         this.applications = applications;
         this.storage = storage;
+        this.access = access;
         this.currentUser = currentUser;
         this.audit = audit;
     }
@@ -43,9 +49,7 @@ public class ResumeService {
         CandidateProfile candidate = candidates.findById(candidateId)
                 .orElseThrow(() -> new ResourceNotFoundException("Candidate not found"));
         boolean self = candidate.getUserId().equals(currentUser.id());
-        boolean staff = currentUser.hasRole("SUPER_ADMIN") ||
-                ((currentUser.hasRole("RECRUITER") || currentUser.hasRole("HIRING_MANAGER")) &&
-                 applications.existsByCandidateIdAndOrganizationId(candidateId, currentUser.requireOrganizationId()));
+        boolean staff = staffCanAccessCandidate(candidateId);
         if (!self && !staff) throw new ResourceNotFoundException("Candidate not found");
         if (file == null || file.isEmpty()) throw new BadRequestException("No file uploaded");
         if (file.getSize() > maxFileSizeMb * 1024L * 1024L) throw new BadRequestException("File exceeds maximum upload size");
@@ -111,10 +115,15 @@ public class ResumeService {
     private void ensureCandidateAccess(UUID candidateId) {
         CandidateProfile candidate = candidates.findById(candidateId).orElseThrow(() -> new ResourceNotFoundException("Candidate not found"));
         boolean self = candidate.getUserId().equals(currentUser.id());
-        boolean staff = currentUser.hasRole("SUPER_ADMIN") ||
-                ((currentUser.hasRole("RECRUITER") || currentUser.hasRole("HIRING_MANAGER")) &&
-                 applications.existsByCandidateIdAndOrganizationId(candidateId, currentUser.requireOrganizationId()));
+        boolean staff = staffCanAccessCandidate(candidateId);
         if (!self && !staff) throw new ResourceNotFoundException("Candidate not found");
+    }
+
+    private boolean staffCanAccessCandidate(UUID candidateId) {
+        if (currentUser.isPlatformAdmin()) return true;
+        if (!currentUser.isRecruitmentStaff()) return false;
+        OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_DISCOVER);
+        return applications.existsByCandidateIdAndOrganizationId(candidateId, organization.organizationId());
     }
 
     private ResumeDtos.ResumeResponse toResponse(ResumeDocument r) {

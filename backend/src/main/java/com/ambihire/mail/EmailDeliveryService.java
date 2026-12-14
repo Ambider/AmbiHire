@@ -12,6 +12,11 @@ public class EmailDeliveryService {
 
     public EmailDeliveryService(ObjectProvider<EmailProvider> providers) { this.providers = providers; }
 
+    /** True only when a provider is configured and delivery is enabled. */
+    public boolean isEnabled() {
+        return enabled && !"disabled".equalsIgnoreCase(provider);
+    }
+
     public void send(String to, String subject, String body) {
         if (!enabled || "disabled".equalsIgnoreCase(provider)) return;
         EmailProvider selected = providers.orderedStream()

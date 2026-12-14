@@ -26,6 +26,9 @@ public class Job extends BaseEntity {
     @Column(nullable = false, length = 180) private String title;
     @Column(nullable = false, columnDefinition = "text") private String description;
     @Column(name = "required_skills", columnDefinition = "text") private String requiredSkills;
+    @Column(name = "mandatory_skills", columnDefinition = "text") private String mandatorySkills;
+    @Column(name = "education_requirement", length = 180) private String educationRequirement;
+    @Column(columnDefinition = "text") private String qualifications;
     @Column(length = 140) private String location;
     @Column(name = "employment_type", length = 30) private String employmentType = "FULL_TIME";
     @Column(name = "experience_min") private Integer experienceMin;

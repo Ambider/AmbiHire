@@ -16,15 +16,35 @@ public class AuditService {
         this.currentUser = currentUser;
     }
 
+    /** Audit an action against the caller's active organisation context. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(String action, String resourceType, UUID resourceId, String details) {
-        AuditLog log = new AuditLog();
+        UUID actor = null;
+        UUID organizationId = null;
         try {
-            log.setActorUserId(currentUser.id());
-            log.setOrganizationId(currentUser.organizationId().orElse(null));
+            actor = currentUser.id();
+            organizationId = currentUser.organizationId().orElse(null);
         } catch (RuntimeException ignored) {
-            // Some audit events may originate from public onboarding flows.
+            // Some audit events originate from public onboarding flows.
         }
+        persist(organizationId, actor, action, resourceType, resourceId, details);
+    }
+
+    /**
+     * Audit an action against an explicit organisation and actor. Used for public registration,
+     * platform-admin verification decisions and job-queue processing where no request context exists.
+     */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void recordForOrganization(UUID organizationId, UUID actorUserId, String action,
+                                      String resourceType, UUID resourceId, String details) {
+        persist(organizationId, actorUserId, action, resourceType, resourceId, details);
+    }
+
+    private void persist(UUID organizationId, UUID actor, String action, String resourceType,
+                         UUID resourceId, String details) {
+        AuditLog log = new AuditLog();
+        log.setActorUserId(actor);
+        log.setOrganizationId(organizationId);
         log.setAction(action);
         log.setResourceType(resourceType);
         log.setResourceId(resourceId == null ? null : resourceId.toString());

@@ -12,11 +12,10 @@ import java.util.UUID;
 public final class OfferDtos {
     private OfferDtos() {}
     public record CreateOfferRequest(@NotNull UUID applicationId, @NotNull @Positive BigDecimal salary,
-                                     String currency, LocalDate startDate, Instant expiresAt,
-                                     String letterStorageKey, String notes) {}
+                                     String currency, LocalDate startDate, Instant expiresAt, String notes) {}
     public record OfferStatusRequest(@NotNull OfferStatus status) {}
     public record OfferResponse(UUID id, UUID applicationId, String jobTitle, BigDecimal salary,
                                 String currency, LocalDate startDate, Instant expiresAt,
-                                OfferStatus status, String letterStorageKey, String notes,
+                                OfferStatus status, String notes,
                                 Instant respondedAt, Instant createdAt) implements Serializable {}
 }

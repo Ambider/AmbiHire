@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor
@@ -28,4 +29,10 @@ public class CandidateProfile extends BaseEntity {
     @Column(length = 140) private String location;
     @Column(name = "current_status", length = 30) private String currentStatus = "APPLIED";
     @Column(name = "resume_url", length = 700) private String resumeUrl;
+
+    /** Candidate consent: allow organisations to discover this profile. Applicants are always visible to the job's org. */
+    @Column(name = "visible_to_organizations", nullable = false) private boolean visibleToOrganizations = true;
+    /** Candidate consent: allow organisations to see direct contact details in discovery. */
+    @Column(name = "contact_visible", nullable = false) private boolean contactVisible = false;
+    @Column(name = "consent_updated_at") private Instant consentUpdatedAt;
 }

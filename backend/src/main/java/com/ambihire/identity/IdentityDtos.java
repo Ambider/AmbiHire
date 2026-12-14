@@ -21,9 +21,10 @@ public final class IdentityDtos {
                                        @Size(max = 500) String profilePicture) {}
     public record RegisterResponse(UUID userId, UUID candidateId, Role role) implements Serializable {}
     public record UserSummary(UUID id, String name, String email, String role, UUID candidateId,
-                              UUID organizationId) implements Serializable {}
+                              UUID organizationId, String orgRole) implements Serializable {}
     public record AuthResponse(String token, String accessToken, String tokenType, long expiresIn,
                                UserSummary user) implements Serializable {}
     public record ProfileResponse(UUID id, String name, String email, String phone, String profilePicture,
-                                  String role, UUID organizationId, UUID candidateId) implements Serializable {}
+                                  String role, UUID organizationId, UUID candidateId,
+                                  String orgRole) implements Serializable {}
 }

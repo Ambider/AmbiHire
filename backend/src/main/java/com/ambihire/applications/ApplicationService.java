@@ -12,6 +12,10 @@ import com.ambihire.common.ResourceNotFoundException;
 import com.ambihire.jobs.Job;
 import com.ambihire.jobs.JobRepository;
 import com.ambihire.notifications.NotificationService;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationContext;
+import com.ambihire.organization.OrganizationPermission;
+import com.ambihire.organization.OrganizationRepository;
 import com.ambihire.security.CurrentUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,16 +30,21 @@ public class ApplicationService {
     private final ApplicationRepository applications;
     private final CandidateRepository candidates;
     private final JobRepository jobs;
+    private final OrganizationRepository organizations;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
     private final NotificationService notifications;
     private final AuditService audit;
 
     public ApplicationService(ApplicationRepository applications, CandidateRepository candidates,
-                              JobRepository jobs, CurrentUser currentUser,
-                              NotificationService notifications, AuditService audit) {
+                              JobRepository jobs, OrganizationRepository organizations,
+                              OrganizationAccessService access,
+                              CurrentUser currentUser, NotificationService notifications, AuditService audit) {
         this.applications = applications;
         this.candidates = candidates;
         this.jobs = jobs;
+        this.organizations = organizations;
+        this.access = access;
         this.currentUser = currentUser;
         this.notifications = notifications;
         this.audit = audit;
@@ -48,6 +57,12 @@ public class ApplicationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Candidate profile not found"));
         Job job = jobs.findById(request.jobId()).filter(j -> !j.isDeleted() && j.getStatus() == com.ambihire.common.JobStatus.OPEN)
                 .orElseThrow(() -> new ResourceNotFoundException("Published job not found"));
+        boolean organisationCanPublish = organizations.findById(job.getOrganizationId())
+                .map(org -> org.canPublishJobs())
+                .orElse(false);
+        if (!organisationCanPublish) {
+            throw new ResourceNotFoundException("Published job not found");
+        }
         if (applications.existsByJobIdAndCandidateId(job.getId(), candidate.getId())) {
             throw new ConflictException("You have already applied for this job");
         }
@@ -77,10 +92,11 @@ public class ApplicationService {
             UUID candidateId = candidates.findByUserId(currentUser.id())
                     .orElseThrow(() -> new ResourceNotFoundException("Candidate profile not found")).getId();
             result = applications.findByCandidateId(candidateId, pageable);
-        } else if (currentUser.hasRole("SUPER_ADMIN")) {
+        } else if (currentUser.isPlatformAdmin()) {
             result = applications.findAll(pageable);
         } else {
-            result = applications.findByOrganizationId(currentUser.requireOrganizationId(), pageable);
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ);
+            result = applications.findByOrganizationId(organization.organizationId(), pageable);
         }
         return PageResponse.from(result.map(this::toResponse));
     }
@@ -91,20 +107,27 @@ public class ApplicationService {
     @Transactional(readOnly = true)
     public PageResponse<ApplicationDtos.ApplicationResponse> byJob(UUID jobId, int page, int size) {
         PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "appliedAt"));
-        Page<ApplicationRecord> result = currentUser.hasRole("SUPER_ADMIN")
-                ? applications.findByJobId(jobId, pageable)
-                : applications.findByJobIdAndOrganizationId(jobId, currentUser.requireOrganizationId(), pageable);
+        Page<ApplicationRecord> result;
+        if (currentUser.isPlatformAdmin()) {
+            result = applications.findByJobId(jobId, pageable);
+        } else {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_DISCOVER);
+            result = applications.findByJobIdAndOrganizationId(jobId, organization.organizationId(), pageable);
+        }
         return PageResponse.from(result.map(this::toResponse));
     }
 
     @Transactional(readOnly = true)
     public PageResponse<ApplicationDtos.ApplicationResponse> byCandidate(UUID candidateId, int page, int size) {
         boolean self = candidates.findByUserId(currentUser.id()).map(c -> c.getId().equals(candidateId)).orElse(false);
-        boolean platformAdmin = currentUser.hasRole("SUPER_ADMIN");
-        UUID organizationId = self || platformAdmin ? null : currentUser.requireOrganizationId();
-        if (!self && !platformAdmin &&
-                !applications.existsByCandidateIdAndOrganizationId(candidateId, organizationId)) {
-            throw new ResourceNotFoundException("Candidate applications not found");
+        boolean platformAdmin = currentUser.isPlatformAdmin();
+        UUID organizationId = null;
+        if (!self && !platformAdmin) {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_DISCOVER);
+            organizationId = organization.organizationId();
+            if (!applications.existsByCandidateIdAndOrganizationId(candidateId, organizationId)) {
+                throw new ResourceNotFoundException("Candidate applications not found");
+            }
         }
         PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "appliedAt"));
         Page<ApplicationRecord> result = self || platformAdmin ? applications.findByCandidateId(candidateId, pageable)
@@ -157,10 +180,13 @@ public class ApplicationService {
     public ApplicationRecord requireStaffAccessible(UUID id) {
         ApplicationRecord application = applications.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
-        if (!currentUser.hasRole("SUPER_ADMIN") && !application.getOrganizationId().equals(currentUser.requireOrganizationId())) {
-            throw new ResourceNotFoundException("Application not found");
-        }
         if (currentUser.hasRole("CANDIDATE")) throw new ForbiddenException("Candidate cannot manage application status");
+        if (!currentUser.isPlatformAdmin()) {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_SHORTLIST);
+            if (!application.getOrganizationId().equals(organization.organizationId())) {
+                throw new ResourceNotFoundException("Application not found");
+            }
+        }
         return application;
     }
 
@@ -171,8 +197,11 @@ public class ApplicationService {
             UUID own = candidates.findByUserId(currentUser.id()).map(CandidateProfile::getId)
                     .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
             if (!application.getCandidateId().equals(own)) throw new ResourceNotFoundException("Application not found");
-        } else if (!currentUser.hasRole("SUPER_ADMIN") && !application.getOrganizationId().equals(currentUser.requireOrganizationId())) {
-            throw new ResourceNotFoundException("Application not found");
+        } else if (!currentUser.isPlatformAdmin()) {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ);
+            if (!application.getOrganizationId().equals(organization.organizationId())) {
+                throw new ResourceNotFoundException("Application not found");
+            }
         }
         return application;
     }

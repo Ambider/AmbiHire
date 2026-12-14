@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -60,7 +61,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 response.setContentType("application/json");
                 Long ttl = redis.getExpire(key, TimeUnit.SECONDS);
                 response.setHeader("Retry-After", Long.toString(Math.max(1, ttl == null ? WINDOW_SECONDS : ttl)));
-                response.getWriter().write("{\"success\":false,\"message\":\"Rate limit exceeded. Try again shortly.\",\"data\":null}");
+                response.getWriter().write("{\"success\":false,\"message\":\"Rate limit exceeded. Try again shortly.\",\"data\":null,\"timestamp\":\""
+                        + Instant.now() + "\"}");
                 return;
             }
         } catch (Exception ex) {

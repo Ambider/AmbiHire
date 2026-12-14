@@ -11,6 +11,9 @@ import com.ambihire.config.RabbitConfig;
 import com.ambihire.jobs.Job;
 import com.ambihire.jobs.JobRepository;
 import com.ambihire.notifications.NotificationService;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationContext;
+import com.ambihire.organization.OrganizationPermission;
 import com.ambihire.resumes.ResumeDocument;
 import com.ambihire.resumes.ResumeRepository;
 import com.ambihire.security.CurrentUser;
@@ -35,12 +38,13 @@ public class ScreeningService {
     private final RabbitTemplate rabbitTemplate;
     private final AiServiceClient aiService;
     private final NotificationService notifications;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
     @Value("${ambihire.ai.enabled:false}") private boolean aiEnabled;
 
     public ScreeningService(ApplicationRepository applications, JobRepository jobs, CandidateRepository candidates,
                             ResumeRepository resumes, RabbitTemplate rabbitTemplate, AiServiceClient aiService,
-                            NotificationService notifications, CurrentUser currentUser) {
+                            NotificationService notifications, OrganizationAccessService access, CurrentUser currentUser) {
         this.applications = applications;
         this.jobs = jobs;
         this.candidates = candidates;
@@ -48,6 +52,7 @@ public class ScreeningService {
         this.rabbitTemplate = rabbitTemplate;
         this.aiService = aiService;
         this.notifications = notifications;
+        this.access = access;
         this.currentUser = currentUser;
     }
 
@@ -55,8 +60,11 @@ public class ScreeningService {
     public void requestScreening(UUID applicationId) {
         ApplicationRecord application = applications.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
-        if (!currentUser.hasRole("SUPER_ADMIN") && !application.getOrganizationId().equals(currentUser.requireOrganizationId())) {
-            throw new ResourceNotFoundException("Application not found");
+        if (!currentUser.isPlatformAdmin()) {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_DISCOVER);
+            if (!application.getOrganizationId().equals(organization.organizationId())) {
+                throw new ResourceNotFoundException("Application not found");
+            }
         }
         application.setScreeningStatus(ScreeningStatus.QUEUED);
         application.setScreeningError(null);
@@ -106,7 +114,10 @@ public class ScreeningService {
 
     @Transactional(readOnly = true)
     public Page<ScreeningResult> results(int page, int size) {
-        UUID org = currentUser.hasRole("SUPER_ADMIN") ? null : currentUser.requireOrganizationId();
+        UUID org = null;
+        if (!currentUser.isPlatformAdmin()) {
+            org = access.requireActiveOrganization(OrganizationPermission.CANDIDATE_DISCOVER).organizationId();
+        }
         Page<ApplicationRecord> items = org == null ? applications.findAll(PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "updatedAt")))
                 : applications.findByOrganizationId(org, PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "updatedAt")));
         return items.map(a -> new ScreeningResult(a.getId(), a.getScreeningStatus(), a.getMatchScore(), a.getScreeningSummary(), a.getScreeningError()));

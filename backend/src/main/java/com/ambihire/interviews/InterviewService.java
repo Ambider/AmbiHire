@@ -11,6 +11,9 @@ import com.ambihire.common.ApplicationStatus;
 import com.ambihire.common.ResourceNotFoundException;
 import com.ambihire.identity.UserRepository;
 import com.ambihire.notifications.NotificationService;
+import com.ambihire.organization.OrganizationAccessService;
+import com.ambihire.organization.OrganizationContext;
+import com.ambihire.organization.OrganizationPermission;
 import com.ambihire.security.CurrentUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,18 +32,20 @@ public class InterviewService {
     private final CandidateRepository candidates;
     private final UserRepository users;
     private final NotificationService notifications;
+    private final OrganizationAccessService access;
     private final CurrentUser currentUser;
 
     public InterviewService(InterviewRepository interviews, InterviewEvaluationRepository evaluations,
                             ApplicationRepository applications, CandidateRepository candidates, UserRepository users,
-                            NotificationService notifications, CurrentUser currentUser) {
+                            NotificationService notifications, OrganizationAccessService access, CurrentUser currentUser) {
         this.interviews = interviews; this.evaluations = evaluations; this.applications = applications;
-        this.candidates = candidates; this.users = users; this.notifications = notifications; this.currentUser = currentUser;
+        this.candidates = candidates; this.users = users; this.notifications = notifications;
+        this.access = access; this.currentUser = currentUser;
     }
 
     @Transactional
     public InterviewDtos.InterviewResponse create(InterviewDtos.CreateInterviewRequest request) {
-        UUID orgId = currentUser.requireOrganizationId();
+        UUID orgId = access.requireActiveOrganization(OrganizationPermission.JOB_MANAGE).organizationId();
         ApplicationRecord application = applications.findById(request.applicationId())
                 .filter(a -> a.getOrganizationId().equals(orgId))
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found"));
@@ -49,11 +54,10 @@ public class InterviewService {
                 !ApplicationStatusPolicy.canTransition(application.getStatus(), ApplicationStatus.INTERVIEW)) {
             throw new BadRequestException("Application must be screened or shortlisted before scheduling an interview");
         }
-        var interviewer = users.findById(request.interviewerUserId()).filter(u -> u.isActive() && u.getOrganizationId().equals(orgId))
-                .orElseThrow(() -> new BadRequestException("Interviewer must be an active user in this organization"));
-        if (interviewer.getRole() != com.ambihire.common.Role.HIRING_MANAGER && interviewer.getRole() != com.ambihire.common.Role.RECRUITER) {
-            throw new BadRequestException("Selected user cannot be assigned as an interviewer");
-        }
+        // Interviewers must be active members of the same organisation; the user's global role is not authoritative.
+        var interviewer = users.findById(request.interviewerUserId())
+                .filter(u -> u.isActive() && access.isActiveMember(orgId, u.getId()))
+                .orElseThrow(() -> new BadRequestException("Interviewer must be an active member of this organisation"));
         Interview interview = new Interview();
         interview.setOrganizationId(orgId);
         interview.setApplicationId(application.getId());
@@ -85,10 +89,11 @@ public class InterviewService {
             UUID candidateId = candidates.findByUserId(currentUser.id()).map(c -> c.getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Candidate profile not found"));
             result = interviews.findByCandidateId(candidateId, pageable);
-        } else if (currentUser.hasRole("SUPER_ADMIN")) {
+        } else if (currentUser.isPlatformAdmin()) {
             result = interviews.findAll(pageable);
         } else {
-            result = interviews.findByOrganizationId(currentUser.requireOrganizationId(), pageable);
+            UUID orgId = access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ).organizationId();
+            result = interviews.findByOrganizationId(orgId, pageable);
         }
         return result.map(this::toResponse);
     }
@@ -124,7 +129,7 @@ public class InterviewService {
     @Transactional
     public InterviewDtos.EvaluationResponse submitEvaluation(UUID interviewId, InterviewDtos.EvaluationRequest request) {
         Interview interview = requireStaffAccessible(interviewId);
-        if (!currentUser.hasRole("SUPER_ADMIN") && !interview.getInterviewerUserId().equals(currentUser.id())) {
+        if (!currentUser.isPlatformAdmin() && !interview.getInterviewerUserId().equals(currentUser.id())) {
             throw new ForbiddenException("Only the assigned interviewer can submit this evaluation");
         }
         InterviewEvaluation evaluation = new InterviewEvaluation();
@@ -151,8 +156,11 @@ public class InterviewService {
             ApplicationRecord app = applications.findById(interview.getApplicationId()).orElse(null);
             UUID candidateId = candidates.findByUserId(currentUser.id()).map(c -> c.getId()).orElse(null);
             if (app == null || candidateId == null || !app.getCandidateId().equals(candidateId)) throw new ResourceNotFoundException("Interview not found");
-        } else if (!currentUser.hasRole("SUPER_ADMIN") && !interview.getOrganizationId().equals(currentUser.requireOrganizationId())) {
-            throw new ResourceNotFoundException("Interview not found");
+        } else if (!currentUser.isPlatformAdmin()) {
+            OrganizationContext organization = access.requireActiveOrganization(OrganizationPermission.ORGANIZATION_READ);
+            if (!interview.getOrganizationId().equals(organization.organizationId())) {
+                throw new ResourceNotFoundException("Interview not found");
+            }
         }
         return interview;
     }

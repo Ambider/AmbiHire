@@ -26,8 +26,14 @@ public class CandidateController {
         return ApiResponse.success("Candidate profile updated", service.updateMine(request));
     }
 
+    @PutMapping("/me/privacy")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    public ApiResponse<CandidateDtos.CandidateResponse> updatePrivacy(@Valid @RequestBody CandidateDtos.PrivacyRequest request) {
+        return ApiResponse.success("Candidate discovery consent updated", service.updatePrivacy(request));
+    }
+
     @GetMapping
-    @PreAuthorize("hasAnyRole('RECRUITER','HIRING_MANAGER','SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER','SUPER_ADMIN')")
     public ApiResponse<PageResponse<CandidateDtos.CandidateResponse>> search(@RequestParam(required = false) String name,
                                                                                @RequestParam(required = false) String skills,
                                                                                @RequestParam(required = false) String status,

@@ -12,6 +12,7 @@ public interface CandidateRepository extends JpaRepository<CandidateProfile, UUI
     Optional<CandidateProfile> findByUserId(UUID userId);
     Optional<CandidateProfile> findByEmailIgnoreCase(String email);
     Page<CandidateProfile> findByNameContainingIgnoreCase(String name, Pageable pageable);
+    Page<CandidateProfile> findByVisibleToOrganizationsTrue(Pageable pageable);
 
     @Query("select distinct c from CandidateProfile c join ApplicationRecord a on a.candidateId = c.id " +
            "where a.organizationId = :orgId and (:name is null or lower(c.name) like lower(concat('%', :name, '%'))) " +

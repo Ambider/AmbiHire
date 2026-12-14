@@ -35,7 +35,7 @@ public class ApplicationController {
     }
 
     @GetMapping("/job/{jobId}")
-    @PreAuthorize("hasAnyRole('RECRUITER','HIRING_MANAGER','SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER','SUPER_ADMIN')")
     public ApiResponse<PageResponse<ApplicationDtos.ApplicationResponse>> byJob(@PathVariable UUID jobId,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.success("Job applications loaded", service.byJob(jobId, Math.max(0, page), Math.max(1, size)));
@@ -48,14 +48,14 @@ public class ApplicationController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('RECRUITER','HIRING_MANAGER','SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER','SUPER_ADMIN')")
     public ApiResponse<ApplicationDtos.ApplicationResponse> updateStatus(@PathVariable UUID id,
             @Valid @RequestBody ApplicationDtos.StatusUpdateRequest request) {
         return ApiResponse.success("Application status updated", service.updateStatus(id, request));
     }
 
     @PostMapping("/{id}/screen")
-    @PreAuthorize("hasAnyRole('RECRUITER','HIRING_MANAGER','SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER','SUPER_ADMIN')")
     public ApiResponse<ApplicationDtos.ApplicationResponse> screen(@PathVariable UUID id) {
         screeningService.requestScreening(id);
         return ApiResponse.success("Resume screening queued", service.get(id));

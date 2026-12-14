@@ -16,6 +16,7 @@ public interface ApplicationRepository extends JpaRepository<ApplicationRecord, 
     Page<ApplicationRecord> findByCandidateId(UUID candidateId, Pageable pageable);
     Page<ApplicationRecord> findByCandidateIdAndOrganizationId(UUID candidateId, UUID organizationId, Pageable pageable);
     Optional<ApplicationRecord> findByIdAndCandidateId(UUID id, UUID candidateId);
+    Optional<ApplicationRecord> findByJobIdAndCandidateId(UUID jobId, UUID candidateId);
     long countByOrganizationId(UUID organizationId);
     long countByStatus(com.ambihire.common.ApplicationStatus status);
     Page<ApplicationRecord> findByJobId(UUID jobId, Pageable pageable);

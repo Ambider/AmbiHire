@@ -1,6 +1,7 @@
 package com.ambihire.config;
 
 import com.ambihire.security.RateLimitFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,8 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.io.IOException;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -66,11 +69,20 @@ public class SecurityConfig {
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthoritiesClaimName("roles");
-        authorities.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authorities);
+        // Legacy compatibility: access tokens issued before the role migration still contain
+        // RECRUITER. Map it to HIRING_MANAGER so in-flight sessions are not silently locked out.
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            if (roles == null) return List.of();
+            return roles.stream()
+                    .map(role -> "RECRUITER".equals(role) ? "HIRING_MANAGER" : role)
+                    .filter(role -> role != null && !role.isBlank())
+                    .distinct()
+                    .map(role -> (org.springframework.security.core.GrantedAuthority)
+                            new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + role))
+                    .toList();
+        });
         return converter;
     }
 
@@ -86,11 +98,26 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh",
                         "/api/auth/password/forgot", "/api/auth/password/reset").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/organizations/register").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
+            .exceptionHandling(errors -> errors
+                    .authenticationEntryPoint((request, response, ex) -> {
+                        response.setHeader("WWW-Authenticate", "Bearer");
+                        writeError(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required");
+                    })
+                    .accessDeniedHandler((request, response, ex) ->
+                            writeError(response, HttpServletResponse.SC_FORBIDDEN, "Access denied")))
             .addFilterAfter(rateLimitFilter, BearerTokenAuthenticationFilter.class);
         return http.build();
+    }
+
+    private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"success\":false,\"message\":\"" + message
+                + "\",\"data\":null,\"timestamp\":\"" + Instant.now() + "\"}");
     }
 
 

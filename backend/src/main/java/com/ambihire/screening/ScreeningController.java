@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/screening")
-@PreAuthorize("hasAnyRole('RECRUITER','HIRING_MANAGER','SUPER_ADMIN')")
+@PreAuthorize("hasAnyRole('OWNER','ADMIN','HIRING_MANAGER','SUPER_ADMIN')")
 public class ScreeningController {
     private final ScreeningService service;
     public ScreeningController(ScreeningService service) { this.service = service; }

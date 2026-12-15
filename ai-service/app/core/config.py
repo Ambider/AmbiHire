@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     
     API_V1_PREFIX: str = "/api/v1"
 
+    #Gemini setting
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-4-hydrogen"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

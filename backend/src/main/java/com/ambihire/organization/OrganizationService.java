@@ -11,6 +11,7 @@ import com.ambihire.identity.User;
 import com.ambihire.identity.UserRepository;
 import com.ambihire.notifications.NotificationService;
 import com.ambihire.security.CurrentUser;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -24,6 +25,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class OrganizationService {
     private final OrganizationRepository organizations;
     private final OrganizationMemberRepository members;
@@ -61,23 +63,41 @@ public class OrganizationService {
      * Organisation self-registration. The first user becomes OWNER in a new membership.
      * The organisation is never verified by this endpoint; a business email OTP is sent.
      */
+
     @Transactional
-    public OrganizationDtos.RegistrationResponse register(OrganizationDtos.RegisterOrganizationRequest request) {
+    public OrganizationDtos.RegistrationResponse register(
+            OrganizationDtos.RegisterOrganizationRequest request
+    ) {
         String slug = normaliseSlug(request.slug());
-        if (organizations.existsBySlug(slug)) throw new ConflictException("Organisation slug is already in use");
-        String officialEmail = request.officialEmail() == null ? null
-                : request.officialEmail().trim().toLowerCase(Locale.ROOT);
-        if (officialEmail != null && organizations.existsByOfficialEmailIgnoreCase(officialEmail)) {
-            throw new ConflictException("This official email is already registered to another organisation");
+
+        if (organizations.existsBySlug(slug)) {
+            throw new ConflictException("Organisation slug is already in use");
         }
-        if (request.registrationNumber() != null && !request.registrationNumber().isBlank()
-                && organizations.existsByRegistrationNumberIgnoreCase(request.registrationNumber().trim())) {
-            throw new ConflictException("This registration number is already linked to another organisation");
+
+        String officialEmail = request.officialEmail() == null
+                ? null
+                : request.officialEmail().trim().toLowerCase(Locale.ROOT);
+
+        if (officialEmail != null
+                && organizations.existsByOfficialEmailIgnoreCase(officialEmail)) {
+            throw new ConflictException(
+                    "This official email is already registered to another organisation"
+            );
+        }
+
+        String registrationNumber = trimToNull(request.registrationNumber());
+
+        if (registrationNumber != null
+                && organizations.existsByRegistrationNumberIgnoreCase(registrationNumber)) {
+            throw new ConflictException(
+                    "This registration number is already linked to another organisation"
+            );
         }
 
         User owner = resolveOrCreateOwner(request, slug);
 
         Organization organization = new Organization();
+
         organization.setName(request.name().trim());
         organization.setSlug(slug);
         organization.setPlan("STARTER");
@@ -87,34 +107,79 @@ public class OrganizationService {
         organization.setIndustry(trimToNull(request.industry()));
         organization.setCompanySize(trimToNull(request.companySize()));
         organization.setDescription(trimToNull(request.description()));
-        organization.setRegistrationNumber(trimToNull(request.registrationNumber()));
+        organization.setRegistrationNumber(registrationNumber);
         organization.setLogoUrl(trimToNull(request.logoUrl()));
         organization.setVerificationStatus(VerificationStatus.PENDING);
         organization.setEmailVerificationStatus(EmailVerificationStatus.PENDING);
-        organization = organizations.save(organization);
+
+
+        organization = organizations.saveAndFlush(organization);
+
+        UUID organizationId = organization.getId();
+
+        if (organizationId == null) {
+            throw new IllegalStateException(
+                    "Organization ID generation failed"
+            );
+        }
+
+        boolean organizationExists = organizations.existsById(organizationId);
+
+        if (!organizationExists) {
+            throw new IllegalStateException(
+                    "Organization was not persisted: " + organizationId
+            );
+        }
 
         OrganizationMember membership = new OrganizationMember();
-        membership.setOrganizationId(organization.getId());
+
+        membership.setOrganizationId(organizationId);
         membership.setUserId(owner.getId());
         membership.setRole(OrganizationRole.OWNER);
         membership.setStatus(MembershipStatus.ACTIVE);
         membership.setJoinedAt(Instant.now());
+
         membership = members.save(membership);
 
-        owner.setOrganizationId(organization.getId());
-        users.save(owner);
+        owner.setOrganizationId(organizationId);
+        owner = users.save(owner);
 
-        audit.recordForOrganization(organization.getId(), owner.getId(), "ORGANIZATION_REGISTERED",
-                "ORGANIZATION", organization.getId(), "slug=" + slug);
-        // Layer 1 verification starts immediately, but success is never assumed.
-        otpService.sendRegistrationOtp(organization, owner.getId());
+        audit.recordForOrganization(
+                organizationId,
+                owner.getId(),
+                "ORGANIZATION_REGISTERED",
+                "ORGANIZATION",
+                organizationId,
+                "slug=" + slug
+        );
 
-        OrganizationDtos.VerificationStatusResponse verification = new OrganizationDtos.VerificationStatusResponse(
-                organization.getId(), organization.getVerificationStatus(), organization.getEmailVerificationStatus(),
-                null, false, null, RiskLevel.UNKNOWN, null, null, null, null);
-        return new OrganizationDtos.RegistrationResponse(toResponse(organization), toMemberResponse(membership, owner),
-                verification);
+        otpService.sendRegistrationOtp(
+                organization,
+                owner.getId()
+        );
+
+        OrganizationDtos.VerificationStatusResponse verification =
+                new OrganizationDtos.VerificationStatusResponse(
+                        organizationId,
+                        organization.getVerificationStatus(),
+                        organization.getEmailVerificationStatus(),
+                        null,
+                        false,
+                        null,
+                        RiskLevel.UNKNOWN,
+                        null,
+                        null,
+                        null,
+                        null
+                );
+
+        return new OrganizationDtos.RegistrationResponse(
+                toResponse(organization),
+                toMemberResponse(membership, owner),
+                verification
+        );
     }
+
 
     private User resolveOrCreateOwner(OrganizationDtos.RegisterOrganizationRequest request, String slug) {
         UUID currentId = currentUser.optionalId().orElse(null);

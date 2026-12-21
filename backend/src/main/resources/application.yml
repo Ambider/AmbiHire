@@ -143,6 +143,9 @@ ambihire:
     name: ${BOOTSTRAP_ADMIN_NAME:AmbiHire Super Admin}
     email: ${BOOTSTRAP_ADMIN_EMAIL:}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+  rate-limit:
+    auth-limit: 5
+    api-limit: 120
 
 logging:
   level:

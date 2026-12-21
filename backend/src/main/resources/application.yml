@@ -140,8 +140,8 @@ ambihire:
     frontend-url: ${FRONTEND_BASE_URL:http://localhost:5173}
   bootstrap-admin:
     enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
-    name: ${BOOTSTRAP_ADMIN_NAME:Platform Admin}
-    email: ${BOOTSTRAP_ADMIN_EMAIL:admin@ambihire.local}
+    name: ${BOOTSTRAP_ADMIN_NAME:AmbiHire Super Admin}
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
     password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 
 logging:

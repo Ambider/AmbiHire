@@ -182,33 +182,47 @@ export default function RecruiterApplicantsPage() {
   }
 
   return (
-    <div>
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">{job.title}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {applicants.length} {applicants.length === 1 ? 'applicant' : 'applicants'}
+    <div className="recruiter-page space-y-6">
+      <header className="rounded-[24px] border border-[#E2EBEF] bg-[linear-gradient(120deg,#F8FBFC_0%,#F0F7F7_100%)] p-5 sm:p-7">
+        <p className="text-sm font-semibold text-[#0F7F77]">Candidate pipeline</p>
+        <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight text-[#142B4A] sm:text-3xl">{job.title}</h1>
+        <p className="mt-2 text-sm text-[#64748B]">
+          Review applications, update candidate status and arrange interviews.
         </p>
       </header>
 
       {error && !selectedApplicant && (
-        <Card className="mb-4 p-4 text-sm text-red-700" role="alert">
+        <Card className="border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
           {error}
         </Card>
       )}
       {success && (
-        <p className="mb-4 text-sm text-primary" role="status">
+        <p className="rounded-xl border border-[#BFE6DF] bg-[#F0FAF8] p-4 text-sm font-medium text-[#0F766E]" role="status">
           {success}
         </p>
       )}
 
-      <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by status">
+      <section aria-label="Applicant summary" className="grid gap-3 sm:grid-cols-3">
+        {[
+          ['Total applicants', applicants.length],
+          ['Shortlisted', applicants.filter((applicant) => applicant.status === 'SHORTLISTED').length],
+          ['In interview', applicants.filter((applicant) => applicant.status === 'INTERVIEW').length],
+        ].map(([label, count]) => (
+          <Card className="rounded-2xl border-[#E5EBF0] px-5 py-4" key={label}>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#718096]">{label}</p>
+            <p className="mt-2 text-2xl font-semibold text-[#142B4A]">{count}</p>
+          </Card>
+        ))}
+      </section>
+
+      <div className="flex flex-wrap gap-2" aria-label="Filter by status">
         {statuses.map(([value, label]) => (
           <button
             aria-pressed={status === value}
             className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
               status === value
-                ? 'border-primary bg-primary text-white'
-                : 'border-border bg-white text-muted hover:border-primary hover:text-primary'
+                ? 'border-[#142B4A] bg-[#142B4A] text-white'
+                : 'border-[#DFE7ED] bg-white text-[#64748B] hover:border-[#0F9D91] hover:text-[#0F7F77]'
             }`}
             key={value}
             onClick={() => setStatus(value)}
@@ -220,13 +234,94 @@ export default function RecruiterApplicantsPage() {
       </div>
 
       {filteredApplicants.length === 0 ? (
-        <Card className="p-6 text-sm text-muted">
+        <Card className="rounded-2xl border-[#E5EBF0] p-6 text-sm text-[#64748B]">
           {applicants.length
             ? 'No applicants match this status.'
             : 'No candidates have applied to this job yet.'}
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <div className="space-y-3">
+          <div className="grid gap-3 2xl:hidden">
+            {filteredApplicants.map((applicant) => {
+              const resumeUrl =
+                applicant.resumeUrl ||
+                applicant.resume_url ||
+                applicant.candidate?.resumeUrl;
+              const applicationId = String(
+                applicant.applicationId || applicant.id,
+              );
+              const candidateName =
+                applicant.candidateName ||
+                applicant.candidate?.fullName ||
+                'Candidate';
+              return (
+                <Card className="rounded-2xl border-[#E5EBF0] p-4 sm:p-5" key={applicationId}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="break-words font-semibold text-[#142B4A]">{candidateName}</h2>
+                      <p className="mt-1 break-all text-sm text-[#64748B]">
+                        {applicant.email || applicant.candidate?.email || 'Email unavailable'}
+                      </p>
+                    </div>
+                    <Badge>{applicant.status || 'Status unavailable'}</Badge>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {getApplicantSkills(applicant).length ? (
+                      getApplicantSkills(applicant).map((skill) => (
+                        <Badge key={skill}>{skill}</Badge>
+                      ))
+                    ) : (
+                      <span className="text-xs text-[#8492A3]">Skills not provided</span>
+                    )}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EDF2] pt-4">
+                    <span className="text-xs text-[#64748B]">
+                      Applied {formatDate(
+                        applicant.appliedAt ||
+                          applicant.applied_at ||
+                          applicant.createdAt,
+                      )}
+                    </span>
+                    {resumeUrl ? (
+                      <a
+                        className="text-sm font-semibold text-[#0F7F77] hover:text-[#0B6F68]"
+                        href={resumeUrl}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        View Resume
+                      </a>
+                    ) : (
+                      <span className="text-xs text-[#8492A3]">No resume provided</span>
+                    )}
+                  </div>
+                  <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <select
+                      aria-label={`Status for ${candidateName}`}
+                      className="min-h-10 rounded-xl border border-[#DFE7ED] bg-white px-3 text-sm text-[#253449] outline-none focus:border-[#0F9D91]"
+                      disabled={updatingId === applicationId}
+                      onChange={(event) =>
+                        handleStatusChange(applicant, event.target.value)
+                      }
+                      value={applicant.status}
+                    >
+                      {statusOptions.map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                    <button
+                      className="min-h-10 rounded-xl border border-[#B8D7D5] px-3 text-sm font-semibold text-[#0F7F77] transition hover:bg-[#F3FAF9]"
+                      onClick={() => openSchedule(applicant)}
+                      type="button"
+                    >
+                      Schedule Interview
+                    </button>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+          <Card className="hidden overflow-hidden rounded-2xl border-[#E5EBF0] 2xl:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="bg-white text-xs uppercase text-muted">
@@ -319,7 +414,8 @@ export default function RecruiterApplicantsPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+          </Card>
+        </div>
       )}
 
       {selectedApplicant && (

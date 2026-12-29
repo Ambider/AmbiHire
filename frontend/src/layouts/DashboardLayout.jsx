@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ClipboardList,
   FileText,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -22,6 +23,7 @@ const navigation = {
   CANDIDATE: [
     { label: 'Dashboard', to: '/candidate/dashboard', icon: LayoutDashboard },
     { label: 'Browse Jobs', to: '/candidate/jobs', icon: BriefcaseBusiness },
+    { label: 'Internships', to: '/candidate/internships', icon: GraduationCap },
     { label: 'My Applications', to: '/candidate/applications', icon: ClipboardList },
     { label: 'My Interviews', to: '/candidate/interviews', icon: CalendarDays },
     { label: 'My Profile', to: '/candidate/profile', icon: UserRound },
@@ -72,6 +74,8 @@ export default function DashboardLayout() {
   const sidebarRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
   const isCandidate = user.role === 'CANDIDATE';
+  const isRecruiter = user.role === 'RECRUITER';
+  const isWorkspace = isCandidate || isRecruiter;
   const links = navigation[user.role] || [];
   const currentPage =
     links.find((link) => link.to === pathname) ||
@@ -85,12 +89,16 @@ export default function DashboardLayout() {
     user.role === 'RECRUITER' ? '/recruiter/notifications' : '/candidate/notifications';
   const canViewNotifications = ['CANDIDATE', 'RECRUITER'].includes(user.role);
   const mobileDrawerClosed =
-    isCandidate && isMobileViewport && !mobileSidebarOpen;
+    isWorkspace && isMobileViewport && !mobileSidebarOpen;
   const sidebarClass = isCandidate
     ? `fixed inset-y-0 left-0 z-40 flex h-screen w-[min(84vw,288px)] shrink-0 flex-col border-r border-[#E6ECF2] bg-white p-4 shadow-xl transition-transform duration-300 ease-out md:sticky md:top-0 md:z-20 md:h-screen md:w-[264px] md:flex-none md:translate-x-0 md:shadow-none ${
         mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
       }`
-    : `flex flex-col border-b border-[#E2E8F0] bg-white transition-all duration-200 md:sticky md:top-0 md:h-screen md:flex-none md:border-b-0 md:border-r ${
+    : isRecruiter
+      ? `fixed inset-y-0 left-0 z-40 flex h-screen w-[min(84vw,288px)] shrink-0 flex-col border-r border-[#E6ECF2] bg-white p-4 shadow-xl transition-[transform,width] duration-300 ease-out md:sticky md:top-0 md:z-20 md:h-screen md:flex-none md:translate-x-0 md:shadow-none ${
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${sidebarCollapsed ? 'md:w-[78px]' : 'md:w-[264px]'}`
+      : `flex flex-col border-b border-[#E2E8F0] bg-white transition-all duration-200 md:sticky md:top-0 md:h-screen md:flex-none md:border-b-0 md:border-r ${
         sidebarCollapsed
           ? 'w-full p-2 md:w-[72px]'
           : 'w-full p-4 md:w-[250px]'
@@ -130,7 +138,7 @@ export default function DashboardLayout() {
   }, []);
 
   useEffect(() => {
-    if (!isCandidate || !mobileSidebarOpen) return undefined;
+    if (!isWorkspace || !mobileSidebarOpen) return undefined;
 
     if (isMobileViewport) sidebarRef.current?.querySelector('a')?.focus();
 
@@ -176,15 +184,19 @@ export default function DashboardLayout() {
       document.removeEventListener('keydown', handleDrawerKeyDown);
       if (isMobileViewport) mobileMenuButtonRef.current?.focus();
     };
-  }, [isCandidate, isMobileViewport, mobileSidebarOpen]);
+  }, [isWorkspace, isMobileViewport, mobileSidebarOpen]);
 
   return (
     <div
       className={`min-h-screen md:flex ${
-        isCandidate ? 'candidate-shell bg-[#F5F7FA]' : 'bg-canvas'
+        isCandidate
+          ? 'candidate-shell bg-[#F5F7FA]'
+          : isRecruiter
+            ? 'bg-[#F5F7FA]'
+            : 'bg-canvas'
       }`}
     >
-      {isCandidate && mobileSidebarOpen && (
+      {isWorkspace && mobileSidebarOpen && (
         <button
           aria-hidden="true"
           aria-label="Close navigation"
@@ -197,20 +209,28 @@ export default function DashboardLayout() {
       <aside
         className={sidebarClass}
         id="dashboard-sidebar"
-        aria-label={isCandidate ? 'Candidate navigation' : undefined}
+        aria-label={
+          isCandidate
+            ? 'Candidate navigation'
+            : isRecruiter
+              ? 'Recruiter navigation'
+              : undefined
+        }
         aria-hidden={mobileDrawerClosed || undefined}
         aria-modal={
-          isCandidate && isMobileViewport && mobileSidebarOpen
+          isWorkspace && isMobileViewport && mobileSidebarOpen
             ? true
             : undefined
         }
-        role={isCandidate && isMobileViewport ? 'dialog' : undefined}
+        role={isWorkspace && isMobileViewport ? 'dialog' : undefined}
         ref={sidebarRef}
       >
         <div
           className={`flex ${
-            sidebarCollapsed && !isCandidate
-              ? 'flex-col-reverse items-center gap-2'
+            sidebarCollapsed && isRecruiter
+              ? 'md:flex-col-reverse md:items-center md:gap-2'
+              : sidebarCollapsed && !isCandidate
+                ? 'flex-col-reverse items-center gap-2'
               : 'items-center justify-between'
           }`}
         >
@@ -222,40 +242,44 @@ export default function DashboardLayout() {
           >
             <span
               className={
-                isCandidate
+                isWorkspace
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#142B4A] text-white'
                   : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-white'
               }
             >
               <BriefcaseBusiness aria-hidden="true" size={18} />
             </span>
-            {(!sidebarCollapsed || isCandidate) && (
+            {(!sidebarCollapsed || isWorkspace) && (
               <span
                 className={`min-w-0 ${
-                  sidebarCollapsed && !isCandidate ? 'hidden md:block' : ''
+                  sidebarCollapsed && isRecruiter ? 'md:hidden' : ''
                 }`}
               >
                 <span
                   className={`block text-lg font-semibold leading-tight ${
-                    isCandidate ? 'text-[#142B4A]' : 'text-primary'
+                    isWorkspace ? 'text-[#142B4A]' : 'text-primary'
                   }`}
                 >
                   AmbiHire
                 </span>
                 <span
                   className={
-                    isCandidate
+                    isWorkspace
                       ? 'mt-1 inline-block text-[11px] text-[#64748B]'
                       : 'mt-1 inline-block rounded-full bg-primary-tint px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary'
                   }
                 >
-                  {isCandidate ? 'Candidate workspace' : roleLabel}
+                  {isCandidate
+                    ? 'Candidate workspace'
+                    : isRecruiter
+                      ? 'Recruiter workspace'
+                      : roleLabel}
                 </span>
               </span>
             )}
           </NavLink>
           <div className="flex items-center gap-1">
-            {isCandidate && (
+            {isWorkspace && (
               <button
                 aria-label="Close navigation"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F5F7FA] hover:text-[#142B4A] md:hidden"
@@ -271,7 +295,11 @@ export default function DashboardLayout() {
                 aria-controls="dashboard-sidebar"
                 aria-expanded={!sidebarCollapsed}
                 aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-primary"
+                className={`h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                  isRecruiter
+                    ? 'hidden text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#142B4A] md:flex'
+                    : 'flex text-muted hover:bg-canvas hover:text-primary'
+                }`}
                 onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
                 type="button"
               >
@@ -283,8 +311,10 @@ export default function DashboardLayout() {
 
         <nav
           className={
-            isCandidate
-              ? 'mt-8 flex flex-col gap-1 overflow-y-auto'
+            isWorkspace
+              ? `mt-8 flex flex-col gap-1 overflow-y-auto ${
+                  sidebarCollapsed && isRecruiter ? 'md:items-center' : ''
+                }`
               : `mt-6 flex gap-1 overflow-x-auto md:flex-col md:overflow-visible ${
                   sidebarCollapsed ? 'items-center justify-center' : ''
                 }`
@@ -294,13 +324,13 @@ export default function DashboardLayout() {
             <NavLink
               key={to}
               to={to}
-              title={sidebarCollapsed && !isCandidate ? label : undefined}
-              onClick={() => isCandidate && setMobileSidebarOpen(false)}
+              title={sidebarCollapsed && isRecruiter ? label : undefined}
+              onClick={() => isWorkspace && setMobileSidebarOpen(false)}
               tabIndex={mobileDrawerClosed ? -1 : undefined}
               className={({ isActive }) =>
-                isCandidate
+                isWorkspace
                   ? `flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-200 ${
-                      sidebarCollapsed && !isCandidate
+                      sidebarCollapsed && isRecruiter
                         ? 'md:justify-center md:px-0'
                         : ''
                     } ${
@@ -320,9 +350,7 @@ export default function DashboardLayout() {
               <Icon aria-hidden="true" size={18} />
               <span
                 className={
-                  sidebarCollapsed && !isCandidate
-                    ? 'sr-only'
-                    : ''
+                  sidebarCollapsed && isRecruiter ? 'md:sr-only' : ''
                 }
               >
                 {label}
@@ -331,9 +359,9 @@ export default function DashboardLayout() {
           ))}
         </nav>
 
-        {isCandidate && (
+        {isWorkspace && (
           <div
-            aria-label="Candidate account"
+            aria-label={isCandidate ? 'Candidate account' : 'Recruiter account'}
             className="mt-auto border-t border-[#E8EDF3] pt-4"
           >
             <div className="flex items-center gap-3 rounded-xl p-2">
@@ -342,11 +370,11 @@ export default function DashboardLayout() {
               </span>
               <span
                 className={`min-w-0 ${
-                  sidebarCollapsed && !isCandidate ? 'md:sr-only' : ''
+                  sidebarCollapsed && isRecruiter ? 'md:sr-only' : ''
                 }`}
               >
                 <span className="block truncate text-sm font-semibold text-[#253449]">
-                  {user.fullName || 'Candidate'}
+                  {user.fullName || (isCandidate ? 'Candidate' : 'Recruiter')}
                 </span>
                 <span className="block truncate text-xs text-[#64748B]">
                   {user.email}
@@ -360,13 +388,13 @@ export default function DashboardLayout() {
       <div className="min-w-0 flex-1">
         <header
           className={`sticky top-0 z-10 flex items-center justify-between border-b ${
-            isCandidate
+            isWorkspace
               ? 'h-[68px] border-[#E7ECF2] bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8'
               : 'h-16 border-[#E2E8F0] bg-white px-4 md:px-8'
           }`}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            {isCandidate && (
+            {isWorkspace && (
               <button
                 aria-controls="dashboard-sidebar"
                 aria-expanded={mobileSidebarOpen}
@@ -381,7 +409,7 @@ export default function DashboardLayout() {
             )}
             <h1
               className={`truncate font-semibold ${
-                isCandidate
+                isWorkspace
                   ? 'min-w-0 whitespace-nowrap text-[15px] text-[#253449] sm:text-base'
                   : 'text-lg text-ink'
               }`}
@@ -392,7 +420,7 @@ export default function DashboardLayout() {
 
           <div
             className={`flex shrink-0 items-center ${
-              isCandidate ? 'gap-1 sm:gap-2' : 'gap-2'
+              isWorkspace ? 'gap-1 sm:gap-2' : 'gap-2'
             }`}
           >
             {canViewNotifications && (
@@ -401,7 +429,7 @@ export default function DashboardLayout() {
                   aria-expanded={notificationMenuOpen}
                   aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
                   className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                    isCandidate
+                    isWorkspace
                       ? 'text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#142B4A]'
                       : 'rounded-full text-muted hover:bg-canvas hover:text-primary'
                   }`}
@@ -415,7 +443,7 @@ export default function DashboardLayout() {
                   {unreadCount > 0 && (
                     <span
                       className={`absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none text-white ${
-                        isCandidate ? 'bg-[#0F9D91]' : 'bg-primary'
+                        isWorkspace ? 'bg-[#0F9D91]' : 'bg-primary'
                       }`}
                     >
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -425,7 +453,7 @@ export default function DashboardLayout() {
                 {notificationMenuOpen && (
                   <div
                     className={`absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] border bg-white p-2 ${
-                      isCandidate
+                      isWorkspace
                         ? 'rounded-xl border-[#E7ECF2] shadow-[0_12px_32px_rgba(20,43,74,0.12)]'
                         : 'rounded-lg border-[#E2E8F0] shadow-md'
                     }`}
@@ -433,14 +461,14 @@ export default function DashboardLayout() {
                     <div className="flex items-center justify-between px-3 py-2">
                       <h2
                         className={`text-sm font-semibold ${
-                          isCandidate ? 'text-[#253449]' : 'text-ink'
+                          isWorkspace ? 'text-[#253449]' : 'text-ink'
                         }`}
                       >
                         Notifications
                       </h2>
                       <button
                         className={`text-xs font-medium ${
-                          isCandidate
+                          isWorkspace
                             ? 'text-[#0F7F77] hover:text-[#0B6F68]'
                             : 'text-primary hover:text-primary-hover'
                         }`}
@@ -456,13 +484,13 @@ export default function DashboardLayout() {
                         recentNotifications.map((notification) => (
                           <Link
                             className={`block rounded-md px-3 py-2.5 ${
-                              isCandidate
+                              isWorkspace
                                 ? 'hover:bg-[#F5F7FA]'
                                 : 'hover:bg-[#EBF3F9]'
                             } ${
                               notification.isRead
                                 ? ''
-                                : isCandidate
+                                : isWorkspace
                                   ? 'bg-[#EAF5F4]/60'
                                   : 'bg-[#EBF3F9]/60'
                             }`}
@@ -475,14 +503,14 @@ export default function DashboardLayout() {
                           >
                             <p
                               className={`text-sm font-medium ${
-                                isCandidate ? 'text-[#253449]' : 'text-ink'
+                                isWorkspace ? 'text-[#253449]' : 'text-ink'
                               }`}
                             >
                               {notification.title}
                             </p>
                             <p
                               className={`mt-1 line-clamp-2 text-xs ${
-                                isCandidate ? 'text-[#64748B]' : 'text-muted'
+                                isWorkspace ? 'text-[#64748B]' : 'text-muted'
                               }`}
                             >
                               {notification.message}
@@ -492,7 +520,7 @@ export default function DashboardLayout() {
                       ) : (
                         <p
                           className={`px-3 py-5 text-center text-sm ${
-                            isCandidate ? 'text-[#64748B]' : 'text-muted'
+                            isWorkspace ? 'text-[#64748B]' : 'text-muted'
                           }`}
                         >
                           No notifications yet
@@ -501,7 +529,7 @@ export default function DashboardLayout() {
                     </div>
                     <Link
                       className={`mt-1 flex items-center justify-center border-t px-3 pt-3 text-sm font-medium ${
-                        isCandidate
+                        isWorkspace
                           ? 'border-[#E7ECF2] text-[#0F7F77] hover:text-[#0B6F68]'
                           : 'border-[#E2E8F0] text-primary hover:text-primary-hover'
                       }`}
@@ -519,7 +547,7 @@ export default function DashboardLayout() {
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
                 className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border py-1 pl-1 pr-2 transition-colors sm:pr-3 ${
-                  isCandidate
+                  isWorkspace
                     ? 'border-[#E7ECF2] hover:bg-[#F5F7FA]'
                     : 'border-[#E2E8F0] hover:bg-canvas'
                 }`}
@@ -528,14 +556,14 @@ export default function DashboardLayout() {
               >
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white ${
-                    isCandidate ? 'bg-[#142B4A]' : 'bg-primary'
+                    isWorkspace ? 'bg-[#142B4A]' : 'bg-primary'
                   }`}
                 >
                   {getInitials(user.fullName)}
                 </span>
                 <span
                   className={`max-w-32 truncate text-sm font-medium text-ink ${
-                    isCandidate ? 'hidden sm:block' : ''
+                    isWorkspace ? 'hidden sm:block' : ''
                   }`}
                 >
                   {user.fullName}
@@ -545,7 +573,7 @@ export default function DashboardLayout() {
               {userMenuOpen && (
                 <div
                   className={`absolute right-0 top-full z-20 mt-2 w-60 border bg-white p-2 ${
-                    isCandidate
+                    isWorkspace
                       ? 'rounded-xl border-[#E7ECF2] shadow-[0_12px_32px_rgba(20,43,74,0.12)]'
                       : 'rounded-lg border-[#E2E8F0] shadow-md'
                   }`}
@@ -570,7 +598,7 @@ export default function DashboardLayout() {
                   <div className="my-1 border-t border-[#E2E8F0]" />
                   <button
                     className={`flex w-full items-center gap-2 px-3 py-2 text-sm transition-colors ${
-                      isCandidate
+                      isWorkspace
                         ? 'rounded-lg text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#142B4A]'
                         : 'rounded-md text-muted hover:bg-canvas hover:text-primary'
                     }`}
@@ -591,7 +619,7 @@ export default function DashboardLayout() {
         </header>
         <main
           className={`min-w-0 ${
-            isCandidate
+            isWorkspace
               ? 'p-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8'
               : 'p-4 md:p-8'
           }`}

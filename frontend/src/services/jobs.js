@@ -109,6 +109,8 @@ const mockJobs = [
   },
 ];
 
+const mockJobIds = new Set(mockJobs.map((job) => String(job.id)));
+
 function getMockJobs() {
   const saved = localStorage.getItem(MOCK_JOBS_KEY);
   return saved ? JSON.parse(saved) : mockJobs;
@@ -116,6 +118,26 @@ function getMockJobs() {
 
 function saveMockJobs(jobs) {
   localStorage.setItem(MOCK_JOBS_KEY, JSON.stringify(jobs));
+}
+
+export async function listInternships({ signal } = {}) {
+  if (import.meta.env.VITE_API_URL) {
+    const { data } = await api.get('/jobs', {
+      params: { type: 'INTERNSHIP' },
+      signal,
+    });
+    if (!Array.isArray(data)) {
+      throw new Error('The internships service returned an unexpected response.');
+    }
+    return data.filter((job) => job.jobType === 'INTERNSHIP');
+  }
+
+  return getMockJobs().filter(
+    (job) =>
+      !mockJobIds.has(String(job.id)) &&
+      job.status === 'OPEN' &&
+      job.jobType === 'INTERNSHIP',
+  );
 }
 
 export async function listJobs({ q, location, type, signal } = {}) {

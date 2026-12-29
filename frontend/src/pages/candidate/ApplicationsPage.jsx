@@ -8,6 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import ApplicationStatusBadge from '../../components/ui/ApplicationStatusBadge.jsx';
+import Badge from '../../components/ui/Badge.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -74,6 +75,22 @@ function getCompanyName(application) {
   return application.companyName || application.job?.companyName || '';
 }
 
+function getApplicationType(application) {
+  const type = String(
+    application.applicationType ||
+      application.application_type ||
+      application.jobType ||
+      application.job_type ||
+      application.job?.jobType ||
+      application.job?.job_type ||
+      '',
+  )
+    .trim()
+    .toUpperCase();
+  if (!type) return '';
+  return type.includes('INTERNSHIP') ? 'Internship' : 'Job';
+}
+
 function getInitials(value) {
   return (
     String(value || '')
@@ -105,6 +122,7 @@ function SummaryCard({ icon: Icon, label, value, tone }) {
 function ApplicationCard({ application }) {
   const title = getApplicationTitle(application);
   const company = getCompanyName(application);
+  const applicationType = getApplicationType(application);
   const location = application.location || application.job?.location;
   const appliedDate = application.appliedAt || application.createdAt;
 
@@ -118,9 +136,22 @@ function ApplicationCard({ application }) {
           {getInitials(company)}
         </span>
         <div className="min-w-0">
-          <h2 className="break-words text-base font-semibold leading-6 text-[#142B4A] sm:text-lg">
-            {title}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="break-words text-base font-semibold leading-6 text-[#142B4A] sm:text-lg">
+              {title}
+            </h2>
+            {applicationType && (
+              <Badge
+                className={`!rounded-full !border !px-2.5 !py-1 !text-[11px] !font-semibold ${
+                  applicationType === 'Internship'
+                    ? '!border-[#D5E9E7] !bg-[#F0F8F7] !text-[#176B66]'
+                    : '!border-[#DCE7F4] !bg-[#F1F6FC] !text-[#355D91]'
+                }`}
+              >
+                {applicationType}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 break-words text-sm font-medium text-[#52657A]">
             {company || 'Company unavailable'}
           </p>

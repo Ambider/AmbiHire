@@ -97,24 +97,30 @@ export default function RecruiterJobFormPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <header className="mb-5">
-        <h1 className="text-2xl font-semibold">
+    <div className="recruiter-page mx-auto max-w-4xl space-y-6">
+      <header className="rounded-[24px] border border-[#E8E2DC] bg-[linear-gradient(120deg,#FAF7F4_0%,#FAF7F4_100%)] p-5 sm:p-7">
+        <p className="text-sm font-semibold text-[#CC4E0B]">Job listing</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#26211E]">
           {id ? 'Edit Job' : 'Post a Job'}
         </h1>
-        <p className="mt-1 text-sm text-muted">
-          Add clear details to help candidates understand the role.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#665C56]">
+          Share accurate role information to help candidates decide whether this opportunity is right for them.
         </p>
       </header>
 
-      <Card className="p-5 sm:p-7">
+      <Card className="rounded-2xl border-[#E8E2DC] p-5 sm:p-7">
         {error && (
-          <p className="mb-4 text-sm text-red-700" role="alert">
+          <p className="mb-5 rounded-xl border border-[#F2C5A7] bg-[#FCEEEB] p-3.5 text-sm text-[#9E2105]" role="alert">
             {error}
           </p>
         )}
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <form className="recruiter-job-form space-y-6" onSubmit={handleSubmit}>
+          <section aria-labelledby="job-basics-heading" className="space-y-4">
+            <div className="border-b border-[#E8E2DC] pb-3">
+              <h2 className="font-semibold text-[#26211E]" id="job-basics-heading">Role details</h2>
+              <p className="mt-1 text-xs text-[#665C56]">The core information candidates see first.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
             <Input
               id="job-title"
               label="Job Title"
@@ -145,7 +151,7 @@ export default function RecruiterJobFormPage() {
             >
               Job Type
               <select
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-[#F2C5A7] focus:ring-2 focus:ring-[#F2C5A7]/10"
                 id="job-type"
                 name="jobType"
                 onChange={updateField}
@@ -184,6 +190,12 @@ export default function RecruiterJobFormPage() {
                 value={form.skillsRequired}
               />
             </div>
+            </div>
+          </section>
+          <section aria-labelledby="job-description-heading" className="space-y-4">
+          <div className="border-b border-[#E8E2DC] pb-3">
+            <h2 className="font-semibold text-[#26211E]" id="job-description-heading">Description</h2>
+            <p className="mt-1 text-xs text-[#665C56]">Explain the opportunity in clear, useful terms.</p>
           </div>
           <label
             className="block text-sm font-medium text-ink"
@@ -191,7 +203,7 @@ export default function RecruiterJobFormPage() {
           >
             Job Description
             <textarea
-              className="mt-1.5 min-h-40 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="mt-1.5 min-h-48 w-full rounded-xl border border-[#E8E2DC] bg-white px-3.5 py-3 text-sm font-normal leading-6 text-[#26211E] outline-none transition focus:border-[#F2C5A7] focus:ring-4 focus:ring-[#F2C5A7]/10"
               id="job-description"
               name="description"
               onChange={updateField}
@@ -199,8 +211,13 @@ export default function RecruiterJobFormPage() {
               value={form.description}
             />
           </label>
-          <div className="flex flex-wrap gap-3">
-            <Button disabled={saving} type="submit">
+          </section>
+          <div className="flex flex-wrap gap-3 border-t border-[#E8E2DC] pt-5">
+            <Button
+              className="!rounded-xl !bg-[#CC4E0B] !px-5 !py-2.5 !font-semibold hover:!bg-[#A93E06] focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-[#F2C5A7]"
+              disabled={saving}
+              type="submit"
+            >
               {saving
                 ? 'Saving...'
                 : id
@@ -208,7 +225,7 @@ export default function RecruiterJobFormPage() {
                   : 'Publish Job'}
             </Button>
             <Link
-              className="inline-flex items-center rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-gray-50"
+              className="inline-flex min-h-10 items-center rounded-xl border border-[#E8E2DC] bg-white px-4 py-2 text-sm font-semibold text-[#26211E] transition hover:border-[#E8E2DC] hover:bg-[#FDF1E8] hover:text-[#A93E06]"
               to="/recruiter/jobs"
             >
               Cancel

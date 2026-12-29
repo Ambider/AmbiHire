@@ -79,7 +79,7 @@ export default function AdminJobsPage() {
       </header>
 
       {error && (
-        <Card className="mb-4 p-4 text-sm text-red-700" role="alert">
+        <Card className="mb-4 p-4 text-sm text-[#9E2105]" role="alert">
           {error}
         </Card>
       )}
@@ -120,7 +120,7 @@ export default function AdminJobsPage() {
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3 whitespace-nowrap">
                         <button
-                          className="font-medium text-primary hover:text-primary-hover disabled:opacity-50"
+                          className="font-medium text-primary hover:text-primary-hover disabled:text-[#91867F] disabled:opacity-100"
                           disabled={updatingId === String(job.id)}
                           onClick={() => toggleStatus(job)}
                           type="button"
@@ -132,7 +132,7 @@ export default function AdminJobsPage() {
                               : 'Reopen'}
                         </button>
                         <button
-                          className="font-medium text-muted hover:text-primary disabled:opacity-50"
+                          className="font-medium text-muted hover:text-primary disabled:text-[#91867F] disabled:opacity-100"
                           disabled={deletingId === String(job.id)}
                           onClick={() => handleDelete(job)}
                           type="button"

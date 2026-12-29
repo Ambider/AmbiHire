@@ -43,7 +43,7 @@ export default function AdminDashboardPage() {
       </header>
 
       {error && (
-        <Card className="p-4 text-sm text-red-700" role="alert">
+        <Card className="p-4 text-sm text-[#9E2105]" role="alert">
           {error}
         </Card>
       )}

@@ -117,7 +117,7 @@ export default function JobDetailPage() {
         <Card className="p-6 text-sm text-muted">Loading job details...</Card>
       )}
       {!loading && error && (
-        <Card className="p-6 text-sm text-red-700" role="alert">
+        <Card className="p-6 text-sm text-[#9E2105]" role="alert">
           {error}
         </Card>
       )}
@@ -184,7 +184,7 @@ export default function JobDetailPage() {
           </section>
 
           {applicationError && (
-            <p className="mt-5 text-sm text-red-700" role="alert">
+            <p className="mt-5 text-sm text-[#9E2105]" role="alert">
               {applicationError}
             </p>
           )}

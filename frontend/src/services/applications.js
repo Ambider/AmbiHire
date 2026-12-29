@@ -83,6 +83,7 @@ export async function applyToJob(jobId, candidateId, job) {
     jobTitle: job?.title,
     companyName: job?.companyName,
     location: job?.location,
+    jobType: job?.jobType,
     status: 'APPLIED',
     appliedAt: new Date().toISOString(),
   };

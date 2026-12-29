@@ -199,6 +199,7 @@ export async function getCandidateResume(userId) {
       resumeUrl: data.resumeUrl,
       fileName: data.resumeFileName || decodeURIComponent(url.split('/').pop()),
       uploadedAt: data.resumeUploadedAt || data.updatedAt || null,
+      fileSize: data.resumeFileSize || data.fileSize || null,
     };
   }
 
@@ -218,12 +219,13 @@ export async function uploadCandidateResume(userId, file) {
       ...data,
       fileName: data?.fileName || file.name,
       uploadedAt: data?.uploadedAt || new Date().toISOString(),
+      fileSize: data?.fileSize || file.size,
     };
   }
 
   const uploadedAt = new Date().toISOString();
   await storeResumeFile(userId, file);
-  const resume = { fileName: file.name, uploadedAt };
+  const resume = { fileName: file.name, fileSize: file.size, uploadedAt };
   localStorage.setItem(resumeStorageKey(userId), JSON.stringify(resume));
   return resume;
 }

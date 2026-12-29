@@ -39,7 +39,7 @@ function GoogleIcon() {
   return (
     <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24">
       <text
-        fill="#4285F4"
+        fill="#CC4E0B"
         fontFamily="Arial, sans-serif"
         fontSize="21"
         fontWeight="700"
@@ -56,7 +56,7 @@ function LinkedInIcon() {
   return (
     <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24">
       <text
-        fill="#0A66C2"
+        fill="#CC4E0B"
         fontFamily="Arial, sans-serif"
         fontSize="17"
         fontWeight="700"
@@ -120,7 +120,7 @@ export default function AuthPage({ mode = 'login' }) {
 
   return (
     <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center py-4">
-      <section className="flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm md:flex-row">
+      <section className="flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#E8E2DC] bg-white shadow-sm md:flex-row">
         <aside className="hidden flex-col justify-between bg-primary p-8 text-white md:flex md:w-2/5 lg:p-10">
           <div>
             <p className="text-xl font-semibold">AmbiHire</p>
@@ -158,7 +158,7 @@ export default function AuthPage({ mode = 'login' }) {
 
           <div className="mt-6 space-y-3">
             <button
-              className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-[#F9FAFB]"
+              className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#E8E2DC] bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-[#FDF1E8]"
               onClick={() => handleSocialLogin('Google')}
               type="button"
             >
@@ -166,7 +166,7 @@ export default function AuthPage({ mode = 'login' }) {
               Continue with Google
             </button>
             <button
-              className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-[#F9FAFB]"
+              className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#E8E2DC] bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-[#FDF1E8]"
               onClick={() => handleSocialLogin('LinkedIn')}
               type="button"
             >
@@ -182,9 +182,9 @@ export default function AuthPage({ mode = 'login' }) {
           )}
 
           <div className="my-5 flex items-center gap-3 text-xs text-muted">
-            <span className="h-px flex-1 bg-[#E5E7EB]" />
+            <span className="h-px flex-1 bg-[#E8E2DC]" />
             <span>or continue with email</span>
-            <span className="h-px flex-1 bg-[#E5E7EB]" />
+            <span className="h-px flex-1 bg-[#E8E2DC]" />
           </div>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -251,9 +251,9 @@ export default function AuthPage({ mode = 'login' }) {
                     ['RECRUITER', 'Recruiter'],
                   ].map(([value, label]) => (
                     <label
-                      className={`cursor-pointer rounded-lg border px-3 py-2 text-center text-sm font-medium focus-within:ring-2 focus-within:ring-primary/20 ${
+                      className={`cursor-pointer rounded-lg border px-3 py-2 text-center text-sm font-medium focus-within:ring-2 focus-within:ring-[#F2C5A7]/20 ${
                         form.role === value
-                          ? 'border-primary bg-[#EBF3F9] text-primary'
+                          ? 'border-primary bg-[#FDF1E8] text-primary'
                           : 'border-border text-muted'
                       }`}
                       key={value}
@@ -274,7 +274,7 @@ export default function AuthPage({ mode = 'login' }) {
             )}
 
             {error && (
-              <p className="text-sm text-red-700" role="alert">
+              <p className="text-sm text-[#9E2105]" role="alert">
                 {error}
               </p>
             )}

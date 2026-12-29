@@ -15,3 +15,360 @@
     font: inherit;
   }
 }
+
+@keyframes candidate-dashboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.candidate-dashboard-entrance {
+  animation: candidate-dashboard-rise 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.candidate-dashboard-card {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.candidate-dashboard-card:hover {
+  transform: translateY(-2px);
+  border-color: #E8E2DC;
+  box-shadow: 0 12px 28px rgb(38 33 30 / 8%);
+}
+
+.dashboard-hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(250 247 244 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(250 247 244 / 4.5%) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: linear-gradient(to right, transparent 42%, #000 78%);
+  -webkit-mask-image: linear-gradient(to right, transparent 42%, #000 78%);
+}
+
+.candidate-dashboard-progress-fill {
+  transform-origin: left center;
+  animation: candidate-dashboard-progress-grow 850ms cubic-bezier(0.2, 0.7, 0.2, 1)
+    both;
+}
+
+@keyframes candidate-dashboard-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes candidate-profile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.candidate-profile-enter {
+  animation: candidate-profile-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.candidate-profile-page > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.candidate-profile-page > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.candidate-profile-page > :nth-child(4) {
+  animation-delay: 150ms;
+}
+
+.candidate-profile-page > :nth-child(5) {
+  animation-delay: 200ms;
+}
+
+.candidate-profile-page > :nth-child(6) {
+  animation-delay: 250ms;
+}
+
+.candidate-profile-hero {
+  background: linear-gradient(125deg, #FAF7F4 0%, #FAF7F4 58%, #FAF7F4 100%);
+}
+
+.candidate-profile-card,
+.candidate-profile-subcard {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.candidate-profile-card:hover,
+.candidate-profile-subcard:hover {
+  transform: translateY(-2px);
+  border-color: #E8E2DC;
+  box-shadow: 0 12px 28px rgb(38 33 30 / 6%);
+}
+
+.candidate-profile-progress-fill {
+  transition: width 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes candidate-jobs-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes candidate-jobs-bookmark-pop {
+  0% {
+    transform: scale(0.8);
+  }
+
+  65% {
+    transform: scale(1.16);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.candidate-jobs-hero {
+  background: linear-gradient(125deg, #FAF7F4 0%, #FAF7F4 58%, #FAF7F4 100%);
+  animation: candidate-jobs-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.candidate-jobs-card {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  animation: candidate-jobs-enter 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.candidate-jobs-card:hover {
+  transform: translateY(-2px);
+  border-color: #E8E2DC;
+  box-shadow: 0 12px 28px rgb(38 33 30 / 7%);
+}
+
+.candidate-jobs-bookmark:active {
+  transform: scale(0.94);
+}
+
+.candidate-jobs-bookmark[aria-pressed='true'] svg {
+  animation: candidate-jobs-bookmark-pop 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.internship-card {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.internship-card:hover {
+  transform: translateY(-2px);
+  border-color: #E8E2DC;
+  box-shadow: 0 12px 28px rgb(38 33 30 / 7%);
+}
+
+.landing-page {
+  isolation: isolate;
+}
+
+.landing-hero {
+  background: linear-gradient(180deg, #FAF7F4 0%, #FAF7F4 100%);
+}
+
+.landing-headline-accent {
+  background: linear-gradient(100deg, #CC4E0B 0%, #CC4E0B 52%, #CC4E0B 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-hero-visual {
+  min-height: 390px;
+  animation: landing-visual-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.landing-visual-card {
+  position: absolute;
+  border: 1px solid rgb(232 226 220 / 90%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 24px 70px rgb(38 33 30 / 12%);
+}
+
+.landing-visual-main {
+  top: 50%;
+  left: 50%;
+  width: min(84%, 390px);
+  transform: translate(-50%, -50%);
+}
+
+.landing-feature-card {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.landing-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: #E8E2DC;
+  box-shadow: 0 14px 30px rgb(38 33 30 / 7%);
+}
+
+.landing-final-cta {
+  isolation: isolate;
+}
+
+.resume-upload-indicator {
+  transform-origin: left center;
+  animation: resume-upload-progress 1.25s ease-in-out infinite;
+}
+
+@keyframes resume-upload-progress {
+  0% {
+    transform: translateX(-110%) scaleX(0.65);
+  }
+
+  50% {
+    transform: translateX(75%) scaleX(1);
+  }
+
+  100% {
+    transform: translateX(260%) scaleX(0.65);
+  }
+}
+
+@keyframes landing-visual-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.recruiter-page {
+  animation: recruiter-page-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.recruiter-page-card {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.recruiter-page-card:hover {
+  transform: translateY(-2px);
+  border-color: #E8E2DC;
+  box-shadow: 0 12px 28px rgb(38 33 30 / 8%);
+}
+
+.recruiter-job-form input,
+.recruiter-job-form select,
+.recruiter-job-form textarea {
+  border-color: #E8E2DC;
+  border-radius: 0.75rem;
+  color: #26211E;
+}
+
+.recruiter-job-form input:focus,
+.recruiter-job-form select:focus,
+.recruiter-job-form textarea:focus {
+  border-color: #F2C5A7;
+  outline: 2px solid rgb(242 197 167 / 12%);
+  outline-offset: 1px;
+}
+
+@keyframes recruiter-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candidate-shell *,
+  .candidate-dashboard-page *,
+  .candidate-profile-page *,
+  .candidate-jobs-page *,
+  .candidate-resume-page *,
+  .candidate-notifications-page *,
+  .landing-page *,
+  .candidate-internships-page * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .recruiter-page *,
+  .recruiter-page-card,
+  .recruiter-job-form * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .candidate-dashboard-card:hover {
+    transform: none;
+  }
+
+  .recruiter-page-card:hover {
+    transform: none;
+  }
+
+  .candidate-profile-card:hover,
+  .candidate-profile-subcard:hover {
+    transform: none;
+  }
+
+  .candidate-jobs-hero,
+  .candidate-jobs-card:hover,
+  .candidate-jobs-bookmark:active {
+    transform: none;
+  }
+
+  .landing-feature-card:hover,
+  .landing-primary-button:hover {
+    transform: none;
+  }
+
+  .internship-card:hover {
+    transform: none;
+  }
+}

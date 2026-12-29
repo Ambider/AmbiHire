@@ -5,14 +5,14 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#005A9C',
-          hover: '#004477',
-          tint: '#EEF5FA',
+          DEFAULT: '#CC4E0B',
+          hover: '#A93E06',
+          tint: '#FDF1E8',
         },
-        canvas: '#F5F5F5',
-        ink: '#111827',
-        muted: '#6B7280',
-        border: '#E5E7EB',
+        canvas: '#FAF7F4',
+        ink: '#26211E',
+        muted: '#665C56',
+        border: '#E8E2DC',
       },
     },
   },

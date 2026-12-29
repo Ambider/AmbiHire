@@ -118,7 +118,7 @@ export default function AdminUsersPage() {
       </Card>
 
       {error && (
-        <Card className="mb-4 p-4 text-sm text-red-700" role="alert">
+        <Card className="mb-4 p-4 text-sm text-[#9E2105]" role="alert">
           {error}
         </Card>
       )}
@@ -158,7 +158,7 @@ export default function AdminUsersPage() {
                         className={
                           user.isActive
                             ? ''
-                            : 'bg-gray-100 text-muted'
+                            : 'bg-[#F4F1EE] text-muted'
                         }
                       >
                         {user.isActive ? 'Active' : 'Inactive'}
@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-5 py-4">
                       <button
-                        className="whitespace-nowrap font-medium text-primary hover:text-primary-hover disabled:opacity-50"
+                        className="whitespace-nowrap font-medium text-primary hover:text-primary-hover disabled:text-[#91867F] disabled:opacity-100"
                         disabled={updatingId === user.id}
                         onClick={() => toggleActive(user)}
                         type="button"
